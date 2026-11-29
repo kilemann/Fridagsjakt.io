@@ -96,6 +96,12 @@
   .li.fs .dt{font-weight:700}
   .li.fs b{font-weight:600}
   .fsnote{font-size:11.5px}
+  .fsopt{display:flex!important;gap:10px;align-items:center;cursor:pointer;color:var(--txt)!important;font-size:13px}
+  .fsopt input,.innst input{width:20px;height:20px;accent-color:var(--acc);flex:none;margin:0}
+  .innst{display:flex;gap:10px;align-items:center;cursor:pointer;color:var(--txt2);font-size:13px;margin:6px 0}
+  .lenkerad{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+  .lenkerad code{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:3px 6px;font-size:12px;overflow-wrap:anywhere}
+  .d.own{background:var(--redbg);opacity:.85}
   /* forside: nøkkeltall-linje og kategoriknapper */
   .sumline{margin:2px 4px 12px;color:var(--dim);font-size:13px;text-align:center}
   .sumline b{color:var(--txt);font-variant-numeric:tabular-nums}
@@ -303,6 +309,12 @@
     <li><span class="sw" style="background:var(--bluebg);border:1px solid var(--blue)"></span> Skoleferie (grunnskole, valgt fylke)</li>
     <li><span class="sw" style="outline:1.5px dashed var(--green)"></span> Inneklemt dag – én feriedag gir langhelg</li>
   </ul>
+  <h4>Innstillinger</h4>
+  <label class="innst"><input type="checkbox" class="aftenerChk"> Julaften og nyttårsaften er fri hos meg</label>
+  <p style="margin:2px 0 0;font-size:12px">Påvirker arbeidsdager, inneklemte dager og Feriesmart. Røde dager telles som før.</p>
+  <h4>Del denne visningen</h4>
+  <div class="lenkerad"><code id="lenkeTxt"></code><button id="delBtn">Del lenke</button></div>
+  <p style="margin:4px 0 0;font-size:12px">Lenken åpner samme fane og år, f.eks. <code>#2027</code> eller <code>#kalender-2027</code>.</p>
   <h4>Tema</h4>
   <p id="temaInfo"></p>
   <h4>Om skoleferiene</h4>
@@ -315,8 +327,13 @@
 <script>
 "use strict";
 /* ================= VERSJON ================= */
-const VERSION = "1.8.0";
+const VERSION = "1.9.0";
 const CHANGELOG = [
+  ["1.9.0","2026-11-29",[
+    "Nytt valg: «Julaften og nyttårsaften er fri hos meg» – endrer arbeidsdager, inneklemte dager, Feriesmart og neste fridag",
+    "Lenker til et bestemt år og fane, f.eks. #2027 eller #kalender-2027 – adresselinja oppdateres, og «Del lenke» i info-vinduet",
+    "Rettet: «Neste fridag» kunne hoppe over Kristi himmelfart når den kom før 17. mai"
+  ]],
   ["1.8.0","2026-11-29",[
     "Temavalget er nå en tydelig knapp i aksentfargen med palett-ikon og navnet på temaet",
     "Knappen åpner et valgvindu med forhåndsvisning av alle fem temaene"
@@ -489,25 +506,50 @@ function schoolHolidays(y,f){
   return {days:out, vEst, hEst};
 }
 
+/* ================= EGNE FRIDAGER ================= */
+/* Julaften og nyttårsaften er ikke offentlige helligdager, men mange har fri. Valgfritt (opt.aftener). */
+function egneFridager(y,opt={}){
+  if(!opt.aftener) return [];
+  return [[CORE.D(y,12,24),"Julaften"],[CORE.D(y,12,31),"Nyttårsaften"]];
+}
+
+/* ================= LENKER (#hash) ================= */
+/* #2027, #kalender, #trend, #kalender-2027 … → {tab, year}. Ukjent → null. */
+const FANER=["oversikt","trend","kalender"];
+function lesHash(h){
+  const m=/^#?(?:(oversikt|trend|kalender))?-?(\d{4})?$/.exec(h||"");
+  if(!m||(!m[1]&&!m[2])) return null;
+  const year=m[2]?+m[2]:null;
+  if(year!==null&&(year<1900||year>2200)) return null;
+  return {tab:m[1]||null,year};
+}
+function lagHash(tab,year,iAar){
+  const deler=[]; if(tab!=="oversikt")deler.push(tab); if(year!==iAar)deler.push(String(year));
+  return deler.length?"#"+deler.join("-"):"";
+}
+
 /* ================= ÅRSMODELL ================= */
-function buildYear(y,f){
+function buildYear(y,f,opt={}){
   const {D,add,key,dow}=CORE, map=new Map();
-  const get=k=>{if(!map.has(k))map.set(k,{red:[],mark:[],school:null,bridge:false});return map.get(k);};
+  const get=k=>{if(!map.has(k))map.set(k,{red:[],mark:[],own:null,school:null,bridge:false});return map.get(k);};
   for(const [d,n] of CORE.holidays(y)) get(key(d)).red.push(n);
+  const own=new Set();                                   // egne fridager (også 31.12 året før)
+  for(const yy of [y-1,y]) for(const [d,n] of egneFridager(yy,opt)){own.add(key(d)); if(yy===y)get(key(d)).own=n;}
   for(const [d,n] of CORE.markdays(y)) get(key(d)).mark.push(n);
   const sh=schoolHolidays(y,f);
   for(const [d,n,est] of sh.days){ if(d.getFullYear()===y){const c=get(key(d)); if(!c.school)c.school={n,est};} }
   const isRed=d=>{const c=map.get(key(d));return !!(c&&c.red.length);};
-  const off=d=>dow(d)>=5||isRed(d);
+  const fri=d=>isRed(d)||own.has(key(d));                // rød dag eller egen fridag
+  const off=d=>dow(d)>=5||fri(d);
   // arbeidsdager, røde hverdager, inneklemte dager
   let work=0, redWeek=0; const bridges=[];
   for(let d=D(y,1,1); d.getFullYear()===y; d=add(d,1)){
     const wd=dow(d)<5;
     if(wd && isRed(d)) redWeek++;
-    if(wd && !isRed(d)){
+    if(wd && !fri(d)){
       work++;
       const p=add(d,-1), n=add(d,1);
-      if(off(p)&&off(n)&&((dow(p)<5&&isRed(p))||(dow(n)<5&&isRed(n)))){get(key(d)).bridge=true;bridges.push(new Date(d));}
+      if(off(p)&&off(n)&&((dow(p)<5&&fri(p))||(dow(n)<5&&fri(n)))){get(key(d)).bridge=true;bridges.push(new Date(d));}
     }
   }
   // sammenhengende fri rundt hver inneklemte dag (helg + røde dager + den ene feriedagen)
@@ -533,17 +575,18 @@ function buildYear(y,f){
    Et forslag er et vindu [fra, til] der dagen før og dagen etter er vanlige arbeidsdager (vinduet er så langt
    som mulig). Kostnad = arbeidsdager i vinduet (feriedager du må ta). Per helligdagsgruppe vises en «trapp»:
    beste lengde for 1, 2 … maxCost feriedager, men bare trinn der hver ekstra feriedag gir minst 2 ekstra dager fri.
-   Julaften og nyttårsaften regnes som vanlige arbeidsdager. */
+   Julaften og nyttårsaften regnes som arbeidsdager, med mindre opt.aftener er satt. */
 const GRUPPENAVN={"Første nyttårsdag":"Nyttår","Skjærtorsdag":"Påske","Langfredag":"Påske","Andre påskedag":"Påske",
   "Offentlig høytidsdag":"1. mai","Kristi himmelfartsdag":"Kristi himmelfart","Grunnlovsdag":"17. mai",
-  "Andre pinsedag":"Pinse","Første juledag":"Jul","Andre juledag":"Jul"};
-function feriesmart(y,maxCost=5){
+  "Andre pinsedag":"Pinse","Første juledag":"Jul","Andre juledag":"Jul","Julaften":"Jul","Nyttårsaften":"Nyttår"};
+function feriesmart(y,maxCost=5,opt={}){
   const {add,key,dow}=CORE;
-  const red=new Set([y-1,y,y+1].flatMap(v=>CORE.holidays(v)).map(([d])=>key(d)));
+  const fridager=yy=>[...CORE.holidays(yy),...egneFridager(yy,opt)];
+  const red=new Set([y-1,y,y+1].flatMap(fridager).map(([d])=>key(d)));
   const off=d=>dow(d)>=5||red.has(key(d));
-  // røde hverdager i året, gruppert når de ligger tett (≤ 8 dager)
+  // røde hverdager (og egne fridager) i året, gruppert når de ligger tett (≤ 8 dager)
   const seen=new Set(), anchors=[];
-  for(const [d,n] of CORE.holidays(y).slice().sort((a,b)=>a[0]-b[0])){
+  for(const [d,n] of fridager(y).sort((a,b)=>a[0]-b[0])){
     if(dow(d)>=5)continue; const k=key(d);
     if(seen.has(k)){anchors[anchors.length-1].names.push(n);continue;}
     seen.add(k); anchors.push({d,names:[n]});
@@ -786,6 +829,7 @@ const state={
   show:LS.get("show",{red:true,mark:true,school:true,bridge:true}),
   tab:"oversikt",
   tema:LS.get("tema","arstid"),
+  aftener:LS.get("aftener",false),           // julaften og nyttårsaften er fri
   open:null,                      // hvilken kategori som er åpen på forsiden
   sel:null
 };
@@ -833,14 +877,30 @@ function init(){
     toCal(e);
   };
   $("shClose").onclick=closeSheet;
-  $("infoBtn").onclick=()=>$("info").showModal();
+  $("infoBtn").onclick=()=>{visLenke();$("info").showModal();};
+  // julaften/nyttårsaften-valget finnes både i Feriesmart og i info-vinduet
+  document.addEventListener("change",e=>{
+    if(!e.target.classList.contains("aftenerChk"))return;
+    state.aftener=e.target.checked; LS.set("aftener",state.aftener); synkAftener(); render();
+  });
+  synkAftener();
+  $("delBtn").onclick=async()=>{
+    const url=lenkeUrl();
+    try{ if(navigator.share){await navigator.share({title:"Fridagsjakt",url});return;} }catch(e){ if(e&&e.name==="AbortError")return; }
+    try{ await navigator.clipboard.writeText(url); $("delBtn").textContent="Kopiert ✓"; }
+    catch(e){ $("delBtn").textContent="Kopier fra feltet"; }
+    setTimeout(()=>$("delBtn").textContent="Del lenke",2000);
+  };
+  window.addEventListener("hashchange",()=>{const h=lesHash(location.hash); if(h)brukHash(h);});
   $("infoClose").onclick=()=>$("info").close();
   $("changelog").innerHTML=CHANGELOG.map(([v,d,items])=>`<p style="margin:6px 0 2px"><b>v${v}</b> <span style="color:var(--dim)">${d}</span></p><ul style="margin:0;padding-left:18px">${items.map(i=>`<li>${i}</li>`).join("")}</ul>`).join("");
   // trykk på et år i kurven eller rutenettet → åpne det året i oversikten
   const toYear=e=>{const t=e.target.closest("[data-y]");if(!t)return;state.year=+t.dataset.y;state.open="red";setTab("oversikt");};
   $("trChart").onclick=toYear; $("trMatrix").onclick=toYear;
   let rz; window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(state.tab==="trend")render();},150);});
-  setTab({"#kalender":"kalender","#trend":"trend"}[location.hash]||"oversikt");
+  const h=lesHash(location.hash);
+  if(h&&h.year)state.year=h.year;
+  setTab(h&&h.tab||"oversikt");
 }
 
 const TEMABESKR={arstid:()=>`Følger måneden – nå: ${MANED[now.getMonth()][0].toLowerCase()}`,serios:()=>"Nøkternt og lyst, for kontoret",
@@ -859,6 +919,18 @@ function visTemaInfo(){
     ({serios:"Seriøs: nøkternt og lyst, passer på kontoret.",nordlys:"Nordlys: grønt og lilla over vinternatta.",
       mork:"Mørk: det opprinnelige mørke temaet.",regnbue:"Regnbue: fordi det går an."})[state.tema];
 }
+function synkAftener(){document.querySelectorAll(".aftenerChk").forEach(c=>c.checked=state.aftener);}
+function brukHash(h){
+  if(h.year&&h.year!==state.year){state.year=h.year;state.sel=null;closeSheet();}
+  setTab(h.tab||state.tab);
+}
+function lenkeUrl(){return location.href.split("#")[0]+lagHash(state.tab,state.year,now.getFullYear());}
+function visLenke(){$("lenkeTxt").textContent=lenkeUrl();}
+function skrivHash(){                                  // adresselinja følger fane og år (uten å fylle historikken)
+  const h=lagHash(state.tab,state.year,now.getFullYear());
+  if((location.hash||"")===h)return;
+  try{history.replaceState(null,"",location.pathname+location.search+h);}catch(e){}
+}
 function setTab(t){
   state.tab=t;
   $("vOversikt").hidden=t!=="oversikt"; $("vKalender").hidden=t!=="kalender"; $("vTrend").hidden=t!=="trend";
@@ -875,7 +947,8 @@ function showDay(k){
 let model=null;
 function render(){
   const y=state.year, S=state.show;
-  model=buildYear(y,state.fylke);
+  model=buildYear(y,state.fylke,{aftener:state.aftener});
+  skrivHash();
   $("yr").textContent=y;
   const fn=FYLKER.find(f=>f[0]===state.fylke)[1];
   $("schoolNote").innerHTML=`Skoleferie vises for grunnskolen i <b>${fn}</b>. Kommuner kan avvike.`+
@@ -925,7 +998,7 @@ function renderOversikt(y,fn){
   const sub=(items,getKey,txt)=>y<now.getFullYear()?firstOf(items,txt):nextOf(items,getKey,txt);
 
   // feriesmart
-  const fsm=feriesmart(y), alle=fsm.flatMap(g=>g.steps.map(st=>({...st,name:g.name})));
+  const fsm=feriesmart(y,5,{aftener:state.aftener}), alle=fsm.flatMap(g=>g.steps.map(st=>({...st,name:g.name})));
   const topp=alle.slice().sort((a,b)=>b.ratio-a.ratio||b.len-a.len)[0];
   const fd=n=>n===1?"1 feriedag":`${n} feriedager`;
   const kort=d=>`${UKD[CORE.dow(d)]} ${fD(d)}`;
@@ -939,7 +1012,8 @@ function renderOversikt(y,fn){
   const cats=[
     {c:"fs",t:"Feriesmart",col:"var(--acc)",n:fsm.length,
      s:topp?`Beste: ${topp.name} – ${fd(topp.cost)} gir ${topp.len} dager fri`:"Ingen forslag i år",rows:fsRows+
-       `<div class="li empty fsnote">Fri = helg + røde dager + feriedagene du tar. Julaften og nyttårsaften regnes som arbeidsdager. ×-tallet er dager fri per feriedag.</div>`},
+       `<label class="li empty fsnote fsopt"><input type="checkbox" class="aftenerChk"${state.aftener?" checked":""}> Julaften og nyttårsaften er fri hos meg</label>`+
+       `<div class="li empty fsnote">Fri = helg + røde dager${state.aftener?" + julaften og nyttårsaften":""} + feriedagene du tar. ×-tallet er dager fri per feriedag.</div>`},
     {c:"red",t:`Røde hverdager`,col:"var(--red)",n:model.redWeek,
      s:`av ${hol.length} røde dager · ${diffTxt(model.redWeek-redWeekdays(y-1),y-1)}`,rows:redRows},
     {c:"bridge",t:`Inneklemte dager`,col:"var(--green)",n:model.spans.length,
@@ -984,6 +1058,7 @@ function renderKalender(y,S){
         if(c===6)cls.push("sun"); if(c===5)cls.push("sat");
         if(info){
           if(S.red&&info.red.length)cls.push("red");
+          else if(S.red&&info.own)cls.push("own");
           if(S.mark&&info.mark.length)cls.push("mark");
           if(S.school&&info.school)cls.push("school");
           if(S.bridge&&info.bridge)cls.push("bridge");
@@ -1044,7 +1119,8 @@ function drawTrend(ys,cnt,avg){
 function nextOff(){
   const y=state.year, cy=now.getFullYear(); if(y<cy)return null;
   const ref=y===cy?CORE.D(cy,now.getMonth()+1,now.getDate()):CORE.D(y,1,1), rk=CORE.key(ref);
-  for(const [d,n] of [...CORE.holidays(y),...CORE.holidays(y+1)]){
+  const liste=[y,y+1].flatMap(v=>[...CORE.holidays(v),...egneFridager(v,{aftener:state.aftener})]).sort((a,b)=>a[0]-b[0]);
+  for(const [d,n] of liste){
     if(CORE.key(d)>=rk) return {date:d,name:n,days:y===cy?daysBetween(ref,d):null,first:y!==cy};
   }
   return null;
@@ -1061,6 +1137,7 @@ function openDay(k){
     info.red.forEach(n=>li.push(`<li><span class="sw" style="background:var(--red)"></span><b>${n}</b> – rød dag</li>`));
     info.mark.forEach(n=>li.push(`<li><span class="sw" style="background:var(--gold);border-radius:50%"></span>${n}</li>`));
     if(info.school)li.push(`<li><span class="sw" style="background:var(--blue)"></span>${info.school.n}${info.school.est?' <span class="badge">anslått</span>':""}</li>`);
+    if(info.own)li.push(`<li><span class="sw" style="background:var(--redbg);border:1px solid var(--red)"></span>${info.own} – fri hos deg (eget valg)</li>`);
     if(info.bridge)li.push(`<li><span class="sw" style="outline:1.5px dashed var(--green)"></span>Inneklemt dag – ta fri og få langhelg</li>`);
   }
   if(!li.length)li.push(`<li style="color:var(--dim)">${CORE.dow(dt)>=5?"Helg":"Vanlig arbeidsdag"}</li>`);

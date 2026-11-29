@@ -187,3 +187,41 @@ test('Temavalget er en egen knapp som åpner et valgvindu', () => {
   assert.match(h, /<dialog id="temaDlg"/);
   assert.ok(!h.includes('<select id="tema"'), 'gammel nedtrekksliste er borte');
 });
+
+/* ---------- 1.9.0: julaften og nyttårsaften ---------- */
+test('Julaften og nyttårsaften fri: færre arbeidsdager, røde hverdager uendret', () => {
+  assert.equal(A.buildYear(2026, 'agder', { aftener: true }).work, 251);   // to. 24.12 og to. 31.12
+  assert.equal(A.buildYear(2027, 'agder', { aftener: true }).work, 253);   // fr. 24.12 og fr. 31.12
+  assert.equal(A.buildYear(2028, 'agder', { aftener: true }).work, A.buildYear(2028, 'agder').work);  // begge i helg
+  assert.equal(A.buildYear(2027, 'agder', { aftener: true }).redWeek, 6);
+  assert.equal(A.buildYear(2027, 'agder', { aftener: true }).map.get(20271224).own, 'Julaften');
+  assert.equal(A.egneFridager(2027).length, 0);
+});
+
+test('Feriesmart med julaften og nyttårsaften fri gir bedre jul', () => {
+  const g = A.feriesmart(2026, 5, { aftener: true }).find(x => x.name === 'Jul og Nyttår');
+  const s = g.steps.find(x => x.cost === 3);
+  assert.equal(s.len, 11); assert.equal(iso(s.from), '2026-12-24'); assert.equal(iso(s.to), '2027-01-03');
+  assert.deepEqual(isoListe(s.work), ['2026-12-28', '2026-12-29', '2026-12-30']);
+  // 2027: jula faller i helg, men julaften og nyttårsaften er fredager
+  assert.ok(!A.feriesmart(2027).some(x => /Jul/.test(x.name)));
+  assert.ok(A.feriesmart(2027, 5, { aftener: true }).some(x => /Jul/.test(x.name)));
+});
+
+/* ---------- 1.9.0: lenker ---------- */
+test('Lenker: #år og #fane-år leses og lages riktig', () => {
+  const L = h => { const r = A.lesHash(h); return r && { tab: r.tab, year: r.year }; };
+  assert.deepEqual(L('#2027'), { tab: null, year: 2027 });
+  assert.deepEqual(L('#kalender'), { tab: 'kalender', year: null });
+  assert.deepEqual(L('#kalender-2027'), { tab: 'kalender', year: 2027 });
+  assert.deepEqual(L('#trend-2030'), { tab: 'trend', year: 2030 });
+  for (const feil of ['', '#', '#tull', '#20271', '#1800', '#kalender-abc']) assert.equal(A.lesHash(feil), null, feil);
+  assert.equal(A.lagHash('oversikt', 2026, 2026), '');
+  assert.equal(A.lagHash('oversikt', 2027, 2026), '#2027');
+  assert.equal(A.lagHash('kalender', 2026, 2026), '#kalender');
+  assert.equal(A.lagHash('trend', 2028, 2026), '#trend-2028');
+  for (const t of ['oversikt', 'trend', 'kalender']) for (const y of [2026, 2031]) {
+    const h = A.lagHash(t, y, 2026), r = h ? A.lesHash(h) : { tab: null, year: null };
+    assert.equal(r.tab || 'oversikt', t); assert.equal(r.year || 2026, y);
+  }
+});

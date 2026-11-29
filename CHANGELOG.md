@@ -1,5 +1,10 @@
 # Endringslogg – Fridagsjakt
 
+## v1.9.0 – 2026-11-29
+- Nytt valg: «Julaften og nyttårsaften er fri hos meg» – endrer arbeidsdager, inneklemte dager, Feriesmart og neste fridag
+- Lenker til et bestemt år og fane, f.eks. #2027 eller #kalender-2027 – adresselinja oppdateres, og «Del lenke» i info-vinduet
+- Rettet: «Neste fridag» kunne hoppe over Kristi himmelfart når den kom før 17. mai
+
 ## v1.8.0 – 2026-11-29
 - Temavalget er nå en tydelig knapp i aksentfargen med palett-ikon og navnet på temaet
 - Knappen åpner et valgvindu med forhåndsvisning av alle fem temaene

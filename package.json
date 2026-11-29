@@ -1,6 +1,6 @@
 {
   "name": "fridagsjakt",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "private": true,
   "description": "Årsoversikt over norske helligdager, merkedager og skoleferier per fylke",
   "scripts": { "test": "node --test \"test/*.test.js\"" },

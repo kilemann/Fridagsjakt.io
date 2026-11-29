@@ -14,7 +14,7 @@ function lastKjerne() {
   const js = html.match(/<script>([\s\S]*?)<\/script>/)[1];
   const kjerne = js.split('/* ================= TEMAER')[0];
   const ctx = vm.createContext({});
-  vm.runInContext(kjerne + '\n;globalThis.__app = { VERSION, CHANGELOG, CORE, FYLKER, HOST, VINTER, schoolHolidays, buildYear, feriesmart };', ctx);
+  vm.runInContext(kjerne + '\n;globalThis.__app = { VERSION, CHANGELOG, CORE, FYLKER, HOST, VINTER, schoolHolidays, buildYear, feriesmart, egneFridager, lesHash, lagHash };', ctx);
   return ctx.__app;
 }
 

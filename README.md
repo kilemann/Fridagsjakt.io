@@ -1,10 +1,13 @@
-# Fridagsjakt v1.8.0
+# Fridagsjakt v1.9.0
 Hvor mye fri kan du forvente hvert år?
 
 Årsoversikt over norske helligdager, merkedager, skoleferier per fylke og inneklemte dager.
 Alle helligdager beregnes lokalt ut fra påskedatoen, så appen virker uten nett (PWA).
 
 Nettside: https://kilemann.github.io/Fridagsjakt.io/
+
+## Lenker
+`#2027` åpner 2027, `#kalender` eller `#trend` åpner en fane, og `#kalender-2027` åpner begge deler.
 
 ## Filer
 - `index.html` – hele appen (HTML/CSS/JS)
@@ -25,6 +28,7 @@ Krever Node 22 eller nyere, ingen avhengigheter. Testene laster koden rett fra `
 `HOST` og `VINTER` i `index.html` (uke per fylke). År uten data blir merket «anslått».
 
 ## Versjoner
+- 1.9.0 – Valg for julaften/nyttårsaften, lenker til år og fane, rettet neste fridag.
 - 1.8.0 – Tydeligere temaknapp med valgvindu.
 - 1.7.0 – Feriesmart, fanene byttet om, automatiske tester.
 - 1.6.0 – Tegnede bakgrunnsscener per måned, levende nordlys og tullete regnbue.
