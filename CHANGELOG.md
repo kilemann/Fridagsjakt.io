@@ -1,5 +1,11 @@
 # Endringslogg – Fridagsjakt
 
+## v1.6.0 – 2026-11-29
+- Årstid: egen tegnet scene for hver måned – snø og nordlys i januar, påskesol, 17. mai-flagg, midnattssol, skjærgård, høstløv, regn i november og julemotiv i desember
+- Nordlys: levende, bølgende nordlys over fjell og fjord – kraftigere med snø i vintermånedene (nov–feb)
+- Regnbue: regnbuer, skyer og emojier som flyter oppover
+- Animasjonene stoppes hvis telefonen er satt til redusert bevegelse
+
 ## v1.5.0 – 2026-11-29
 - Fem temaer å velge mellom: Årstid, Seriøs, Nordlys, Mørk og Regnbue
 - Årstid er standard: bakgrunnen følger måneden etter norske forhold (mørketid, påskesol, 17. mai, midnattssol, høstfarger, advent …)

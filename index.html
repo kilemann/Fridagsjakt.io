@@ -130,6 +130,46 @@
   .ml.sum{border-top:1px solid var(--line);padding-top:6px}
   .sumc{border-top:1px solid var(--line);padding-top:6px;text-align:center;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}
   @media(max-width:400px){.dot{width:19px;height:19px;font-size:8px}.mx{grid-template-columns:82px repeat(11,minmax(0,1fr))!important}}
+  /* bakgrunnsscener */
+  #scene{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+  main{position:relative;z-index:1}
+  #scene .land{position:absolute;left:0;bottom:0;width:100%;height:min(40vh,340px)}
+  #scene .topl.rb{position:absolute;right:0;width:min(70vw,420px);top:var(--hh,130px);opacity:.9}
+  header{position:sticky}
+  #hdrDeco{position:absolute;left:0;right:0;top:100%;height:30px;pointer-events:none;overflow:visible}
+  #hdrDeco .deco{width:100%;height:30px;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+  .snow{position:absolute;top:0;width:1em;height:1em;border-radius:50%;background:#fff;opacity:.85;animation:fall linear infinite}
+  .leaf{position:absolute;top:0;animation:fallspin linear infinite}
+  .rain{position:absolute;top:0;width:1.5px;height:4em;background:linear-gradient(rgba(190,210,230,0),rgba(190,210,230,.55));animation:rain linear infinite}
+  .star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;animation:tw ease-in-out infinite alternate}
+  .emo{position:absolute;bottom:0;line-height:1;animation:rise linear infinite}
+  .rbstar{width:5px;height:5px;background:#fff;box-shadow:0 0 6px #fff}
+  @keyframes fall{from{transform:translate3d(0,-8vh,0)}to{transform:translate3d(var(--dx),108vh,0)}}
+  @keyframes fallspin{from{transform:translate3d(0,-8vh,0) rotate(0)}to{transform:translate3d(var(--dx),108vh,0) rotate(540deg)}}
+  @keyframes rain{from{transform:translate3d(0,-10vh,0) rotate(10deg)}to{transform:translate3d(-25px,110vh,0) rotate(10deg)}}
+  @keyframes tw{from{opacity:.15}to{opacity:1}}
+  @keyframes rise{0%{transform:translate3d(0,10vh,0) rotate(0)}50%{transform:translate3d(var(--dx),-50vh,0) rotate(180deg)}100%{transform:translate3d(0,-115vh,0) rotate(360deg)}}
+  .aurw{position:absolute;inset:0;filter:blur(16px) saturate(1.6) brightness(1.15);mix-blend-mode:screen}
+  .aurw.low{top:26vh;filter:blur(26px) saturate(1.5)}
+  .aur{position:absolute;left:-25%;width:150%;height:46vh;top:-2vh;opacity:var(--o);
+    animation:aur 13s ease-in-out infinite alternate}
+  .aur.a1{background:linear-gradient(180deg,transparent 5%,rgba(40,255,150,1) 34%,rgba(90,255,190,.55) 52%,rgba(60,255,170,.12) 72%,transparent);
+    clip-path:polygon(0 35%,12% 15%,26% 38%,42% 12%,58% 40%,74% 18%,88% 36%,100% 20%,100% 78%,0 86%)}
+  .aur.a2{background:linear-gradient(180deg,transparent 10%,rgba(170,90,255,.8) 35%,rgba(255,90,180,.2) 65%,transparent);
+    clip-path:polygon(0 20%,18% 42%,34% 18%,50% 44%,66% 16%,82% 40%,100% 24%,100% 70%,0 74%);animation-duration:19s;animation-direction:alternate-reverse}
+  .aur.a3{background:linear-gradient(180deg,transparent 20%,rgba(60,210,240,.55) 45%,transparent 80%);top:6vh;
+    clip-path:polygon(0 40%,20% 25%,40% 48%,60% 26%,80% 50%,100% 30%,100% 75%,0 80%);animation-duration:23s}
+  @keyframes aur{0%{transform:translateX(-5%) skewX(-10deg) scaleY(.85)}50%{opacity:calc(var(--o)*.5)}100%{transform:translateX(6%) skewX(12deg) scaleY(1.2)}}
+  #scene .spin{transform-box:fill-box;transform-origin:center;animation:spin 80s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #scene .wave{animation:wave 5s ease-in-out infinite alternate}
+  @keyframes wave{from{transform:translateX(-10px)}to{transform:translateX(10px)}}
+  #scene .boat{animation:boat 60s linear infinite}
+  @keyframes boat{from{transform:translateX(-300px)}to{transform:translateX(200px)}}
+  #scene .shimmer{animation:tw 2.4s ease-in-out infinite alternate}
+  #scene .bulb{animation:tw 1.6s ease-in-out infinite alternate}
+  #scene .glow{animation:tw 2s ease-in-out infinite alternate}
+  @media(prefers-reduced-motion:reduce){#scene *{animation:none!important}}
   /* tema: seriøs */
   [data-theme=serios] :is(.month,.stat,.cat,.list,.hero,.trchart,.mxwrap,.tabs,select,button:not(.ibtn),.chip,dialog,#sheet){border-radius:3px!important}
   [data-theme=serios] .hero{background:var(--panel);border-left-color:var(--acc)}
@@ -179,6 +219,7 @@
 </style>
 </head>
 <body>
+<div id="scene" aria-hidden="true"></div>
 <header>
   <div class="top">
     <button class="ibtn" id="infoBtn" aria-label="Info">i</button>
@@ -199,6 +240,7 @@
     <button data-tab="kalender">Kalender</button>
     <button data-tab="trend">10 år</button>
   </nav>
+  <div id="hdrDeco" aria-hidden="true"></div>
 </header>
 
 <main>
@@ -249,8 +291,14 @@
 <script>
 "use strict";
 /* ================= VERSJON ================= */
-const VERSION = "1.5.0";
+const VERSION = "1.6.0";
 const CHANGELOG = [
+  ["1.6.0","2026-11-29",[
+    "Årstid: egen tegnet scene for hver måned – snø og nordlys i januar, påskesol, 17. mai-flagg, midnattssol, skjærgård, høstløv, regn i november og julemotiv i desember",
+    "Nordlys: levende, bølgende nordlys over fjell og fjord – kraftigere med snø i vintermånedene (nov–feb)",
+    "Regnbue: regnbuer, skyer og emojier som flyter oppover",
+    "Animasjonene stoppes hvis telefonen er satt til redusert bevegelse"
+  ]],
   ["1.5.0","2026-11-29",[
     "Fem temaer å velge mellom: Årstid, Seriøs, Nordlys, Mørk og Regnbue",
     "Årstid er standard: bakgrunnen følger måneden etter norske forhold (mørketid, påskesol, 17. mai, midnattssol, høstfarger, advent …)",
@@ -480,19 +528,158 @@ function temaVars(t){
     txt:"#1b2733",txt2:"#2f3b48",dim:"#58626f",red:"#b3261e",redbg:"rgba(179,38,30,.10)",redtxt:"#8c1d18",
     acc:"#00244e",blue:"#005b96",bluebg:"rgba(0,91,150,.11)",gold:"#9a6400",green:"#1d7a46",
     font:'"Segoe UI",Arial,Helvetica,sans-serif'};
-  if(t==="nordlys") return {...GLASS_DARK,bg:"#07131f",hdr:"#07131fd9",acc:"#3ee6a0",onacc:"#04241a",green:"#3ee6a0",blue:"#7cc4ff",
+  if(t==="nordlys") return {...GLASS_DARK,panel:"rgba(6,14,26,.42)",panel2:"rgba(10,20,34,.9)",bg:"#07131f",hdr:"#07131fcc",acc:"#3ee6a0",onacc:"#04241a",green:"#3ee6a0",blue:"#7cc4ff",
     bgimg:"radial-gradient(ellipse 80% 45% at 20% 0%,rgba(62,230,160,.38),transparent 70%),radial-gradient(ellipse 60% 40% at 85% 8%,rgba(160,95,255,.36),transparent 70%),radial-gradient(ellipse 70% 30% at 50% 22%,rgba(62,200,230,.18),transparent 70%),linear-gradient(180deg,#06121f,#0b1d2e 60%,#081420)"};
   if(t==="regnbue") return {...BASE_LIGHT,bg:"#ffdac1",hdr:"rgba(255,255,255,.55)",panel:"rgba(255,255,255,.82)",acc:"#ff3d9a",
     bgimg:"linear-gradient(120deg,#ff9aa2,#ffdac1,#fff5a5,#b5ead7,#a0c4ff,#cdb4ff,#ffc6ff,#ff9aa2)",
     font:'"Comic Sans MS","Chalkboard SE","Comic Neue","Segoe Print",cursive'};
   return {...BASE_DARK,bgimg:BASE_DARK.bg,hdr:BASE_DARK.bg};       // mørk
 }
+/* ================= BAKGRUNNSSCENER ================= */
+/* Tegnes i et eget lag bak innholdet (#scene). SVG-landskap nederst + partikler (snø, regn, løv, stjerner, emojier). */
+function rnd(seed){return()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function parts(n,cls,o={}){
+  const r=rnd(o.seed||11); let h="";
+  for(let i=0;i<n;i++){
+    const d=(o.dmin+r()*(o.dmax-o.dmin)).toFixed(1), dl=(-r()*o.dmax).toFixed(1), sz=(o.smin+r()*(o.smax-o.smin)).toFixed(1);
+    const top=o.top!=null?`top:${(r()*o.top).toFixed(1)}%;`:"", dx=((r()-.5)*80).toFixed(0);
+    const inner=o.html?o.html(r,i):"";
+    h+=`<span class="${cls}" style="left:${(r()*100).toFixed(1)}%;${top}font-size:${sz}px;--dx:${dx}px;animation-duration:${d}s;animation-delay:${dl}s">${inner}</span>`;
+  }
+  return h;
+}
+const snow=(n,seed)=>parts(n,"snow",{seed,dmin:9,dmax:20,smin:2.5,smax:6.5});
+const stars=(n,seed,top=45)=>parts(n,"star",{seed,top,dmin:2,dmax:6,smin:1,smax:1});
+const leaves=(n,em,seed)=>parts(n,"leaf",{seed,dmin:10,dmax:22,smin:13,smax:22,html:r=>em[Math.floor(r()*em.length)]});
+const rain=(n,seed)=>parts(n,"rain",{seed,dmin:.7,dmax:1.4,smin:7,smax:11});
+const aurora=(o,low)=>`<div class="aurw${low?" low":""}"><div class="aur a1" style="--o:${o}"></div><div class="aur a2" style="--o:${(o*.55).toFixed(2)}"></div><div class="aur a3" style="--o:${(o*.7).toFixed(2)}"></div></div>`;
+const land=svg=>`<svg class="land" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice">${svg}</svg>`;
+const topsvg=svg=>`<svg class="deco" viewBox="0 0 400 40" preserveAspectRatio="none">${svg}</svg>`;   // henger fra kanten av toppfeltet
+/* små tegneelementer */
+const gran=(x,y,h,f="#0d2236",sn)=>`<path d="M${x} ${y-h}L${x+h*.22} ${y-h*.55}H${x+h*.12}L${x+h*.32} ${y-h*.22}H${x+h*.18}L${x+h*.38} ${y}H${x-h*.38}L${x-h*.18} ${y-h*.22}H${x-h*.32}L${x-h*.12} ${y-h*.55}H${x-h*.22}Z" fill="${f}"/>`+
+  (sn?`<path d="M${x} ${y-h}L${x+h*.12} ${y-h*.72}L${x-h*.12} ${y-h*.72}Z M${x-h*.3} ${y-h*.24}L${x} ${y-h*.3}L${x+h*.3} ${y-h*.24}L${x+h*.2} ${y-h*.2}L${x-h*.2} ${y-h*.2}Z" fill="#eef5fb"/>`:"");
+const bjork=(x,y,h,krone)=>`<rect x="${x-1.6}" y="${y-h}" width="3.2" height="${h}" fill="#f4f1ea"/>`+
+  [.2,.45,.7].map(f=>`<rect x="${x-1.6}" y="${y-h*f}" width="2" height="1.4" fill="#333"/>`).join("")+
+  (krone?`<ellipse cx="${x}" cy="${y-h}" rx="${h*.32}" ry="${h*.42}" fill="${krone}"/><ellipse cx="${x-h*.18}" cy="${y-h*.8}" rx="${h*.2}" ry="${h*.26}" fill="${krone}" opacity=".85"/>`:"");
+const hus=(x,y,w,vegg,tak,vindu,stjerne)=>`<rect x="${x}" y="${y-w*.7}" width="${w}" height="${w*.7}" fill="${vegg}"/>`+
+  `<path d="M${x-w*.1} ${y-w*.68}L${x+w/2} ${y-w*1.15}L${x+w*1.1} ${y-w*.68}Z" fill="${tak}"/>`+
+  `<rect x="${x+w*.18}" y="${y-w*.5}" width="${w*.24}" height="${w*.22}" fill="${vindu}"/><rect x="${x+w*.58}" y="${y-w*.5}" width="${w*.24}" height="${w*.22}" fill="${vindu}"/>`+
+  (stjerne?`<path d="${starPath(x+w*.3,y-w*.39,w*.09)}" fill="#ff5a4a"/>`:"");
+function starPath(cx,cy,r){let d="";for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,rr=i%2?r*.45:r;d+=(i?"L":"M")+(cx+rr*Math.cos(a)).toFixed(1)+" "+(cy+rr*Math.sin(a)).toFixed(1);}return d+"Z";}
+const flagg=(x,y,s)=>`<line x1="${x}" y1="${y}" x2="${x}" y2="${y-s*2.6}" stroke="#ddd" stroke-width="1.2"/>`+
+  `<g transform="translate(${x+.6} ${y-s*2.6})"><rect width="${s*1.6}" height="${s*1.1}" fill="#ba0c2f"/><rect x="${s*.44}" width="${s*.22}" height="${s*1.1}" fill="#fff"/><rect y="${s*.44}" width="${s*1.6}" height="${s*.22}" fill="#fff"/><rect x="${s*.5}" width="${s*.1}" height="${s*1.1}" fill="#00205b"/><rect y="${s*.5}" width="${s*1.6}" height="${s*.1}" fill="#00205b"/></g>`;
+const topp=(x,y,w=12,f="#e4f1fb",o=.9)=>`<path d="M${x} ${y}L${x+w} ${y+w*1.15}L${x+w*.45} ${y+w*.9}L${x+w*.05} ${y+w*1.2}L${x-w*.45} ${y+w*.85}L${x-w} ${y+w*1.1}Z" fill="${f}" opacity="${o}"/>`;
+const dots=(n,seed,x0,x1,y0,y1,col,r=1.6)=>{const R=rnd(seed);let h="";for(let i=0;i<n;i++)h+=`<circle cx="${(x0+R()*(x1-x0)).toFixed(1)}" cy="${(y0+R()*(y1-y0)).toFixed(1)}" r="${(r*(.6+R()*.8)).toFixed(1)}" fill="${Array.isArray(col)?col[i%col.length]:col}"/>`;return h;};
+
+const DECO="\u0000";   // skillemerke: det som står før neste land() går til toppfeltet
+const SCENER=[
+  /* jan */ ()=>stars(60,1)+aurora(.45)+snow(45,2)+land(
+    `<path d="M0 140Q90 105 180 135T400 125V200H0Z" fill="#9fb6d1" opacity=".45"/>`+
+    gran(40,150,46,"#0b1d30",1)+gran(70,152,34,"#0b1d30",1)+gran(345,148,52,"#0b1d30",1)+gran(380,150,38,"#0b1d30",1)+
+    hus(250,158,34,"#6e2a20","#e9f1f8","#ffcf5a")+`<ellipse cx="267" cy="138" rx="30" ry="14" fill="#ffcf5a" opacity=".12"/>`+
+    `<path d="M0 160Q100 140 210 158T400 152V200H0Z" fill="#e3edf7"/>`),
+  /* feb */ ()=>stars(40,3)+aurora(.5)+snow(25,4)+land(
+    `<path d="M0 135L55 80L95 115L150 55L205 118L262 70L318 122L365 88L400 108V200H0Z" fill="#6f8bb8"/>`+
+    topp(150,55,16,"#eef5fb",1)+topp(262,70,14,"#eef5fb",1)+topp(55,80,11,"#eef5fb",1)+
+    `<path d="M0 158Q120 128 240 152T400 140V200H0Z" fill="#eef4fa"/>`+
+    `<path d="M30 200Q140 160 260 150M38 200Q148 162 268 151" stroke="#b9cbe0" stroke-width="1.2" fill="none"/>`+
+    gran(330,150,30,"#173156",1)+gran(352,152,22,"#173156",1)),
+  /* mar */ ()=>land(
+    `<g class="spin"><circle cx="280" cy="50" r="22" fill="#ffd23f"/>${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<line x1="${280+30*Math.cos(a)}" y1="${50+30*Math.sin(a)}" x2="${280+40*Math.cos(a)}" y2="${50+40*Math.sin(a)}" stroke="#ffc400" stroke-width="3" stroke-linecap="round"/>`;}).join("")}</g>`+
+    `<path d="M0 140Q80 110 170 132T400 118V200H0Z" fill="#dbe8f5"/>`+
+    `<path d="M0 162Q120 138 250 160T400 150V200H0Z" fill="#fff"/>`+
+    `<path d="M20 200Q120 168 230 160M28 200Q128 170 238 161" stroke="#c9d8ea" stroke-width="1.2" fill="none"/>`+
+    hus(100,140,26,"#b3322b","#f4f7fb","#fff3c4")+gran(145,140,24,"#2f5d3a",1)),
+  /* apr */ ()=>land(
+    `<path d="M0 145Q100 125 200 140T400 132V200H0Z" fill="#a9b98a"/>`+
+    `<ellipse cx="90" cy="150" rx="40" ry="6" fill="#f4f7fa"/><ellipse cx="300" cy="146" rx="55" ry="7" fill="#f4f7fa"/>`+
+    bjork(40,150,60)+bjork(60,152,44)+bjork(350,148,58)+dots(14,5,30,370,132,108,"#9ccf6a",1.3)+
+    `<path d="M0 165Q140 150 260 166T400 160V200H0Z" fill="#8a9a6a"/>`+
+    dots(26,6,10,390,168,192,"#ffd21f",2.4)),
+  /* mai */ ()=>DECO+topsvg(`<path d="M-5 3Q100 34 200 3T405 3" stroke="#999" stroke-width="1" fill="none"/>`+
+    Array.from({length:20},(_,i)=>{const x=i*21,y=3+14*Math.sin(Math.PI*((i%10)/10));const c=["#ba0c2f","#fff","#00205b"][i%3];return `<path d="M${x} ${y}L${x+14} ${y}L${x+7} ${y+13}Z" fill="${c}" stroke="#0002" stroke-width=".4"/>`;}).join(""))+land(
+    `<path d="M0 140Q100 115 200 135T400 125V200H0Z" fill="#8fd16a"/>`+
+    bjork(50,150,70,"#a8e07a")+bjork(85,152,52,"#bfe98f")+bjork(360,146,66,"#a8e07a")+
+    flagg(200,160,9)+flagg(240,162,7)+
+    `<path d="M0 165Q140 148 260 164T400 158V200H0Z" fill="#5fb046"/>`+dots(18,7,10,390,170,195,["#fff","#ffe34d"],1.6)),
+  /* jun */ ()=>land(
+    `<rect x="0" y="140" width="400" height="60" fill="#5d9fc2"/>`+
+    `<circle cx="200" cy="140" r="30" fill="#ffad42"/><circle cx="200" cy="140" r="46" fill="#ffad42" opacity=".18"/>`+
+    `<rect x="0" y="140" width="400" height="60" fill="#5d9fc2" opacity=".75"/>`+
+    `<g class="shimmer">${[0,1,2,3,4,5].map(i=>`<rect x="${178+i%2*6}" y="${146+i*8}" width="${44-i*6}" height="2.4" rx="1.2" fill="#ffd28a"/>`).join("")}</g>`+
+    `<path d="M0 140L30 128L70 136L95 124L130 140Z" fill="#2c4a5c"/><path d="M290 140L320 130L350 134L380 122L400 132V140Z" fill="#2c4a5c"/>`),
+  /* jul */ ()=>land(
+    `<circle cx="285" cy="45" r="16" fill="#ffd23f"/><circle cx="285" cy="45" r="26" fill="#ffd23f" opacity=".2"/>`+
+    `<rect x="0" y="130" width="400" height="70" fill="#3d8fc2"/>`+
+    `<g class="boat"><path d="M250 128L272 128L268 134L254 134Z" fill="#fff"/><path d="M262 127L262 100L276 125Z" fill="#fff"/><path d="M260 127L260 106L250 125Z" fill="#f4f4f4"/></g>`+
+    `<g class="wave"><path d="M-20 150Q0 145 20 150T60 150T100 150T140 150T180 150T220 150T260 150T300 150T340 150T380 150T420 150" stroke="#cfeaf7" stroke-width="1.6" fill="none"/>`+
+    `<path d="M-20 168Q0 163 20 168T60 168T100 168T140 168T180 168T220 168T260 168T300 168T340 168T380 168T420 168" stroke="#cfeaf7" stroke-width="1.4" fill="none" opacity=".7"/></g>`+
+    `<path d="M0 200V150Q60 126 130 140Q165 150 185 200Z" fill="#b8a395"/><path d="M60 146Q90 136 120 143" stroke="#d7c7bc" stroke-width="2" fill="none"/>`+
+    hus(88,146,30,"#b3322b","#3b2a24","#fff")+`<path d="M320 200Q340 160 400 155V200Z" fill="#a8938a"/>`),
+  /* aug */ ()=>land(
+    `<path d="M0 140Q100 118 200 136T400 126V200H0Z" fill="#b48fc6"/>`+dots(40,8,0,400,132,160,["#d9a4e8","#8e5aa8"],1.6)+
+    bjork(330,140,56,"#6fa64a")+bjork(355,142,40,"#7cb556")+
+    `<path d="M0 166Q140 148 260 164T400 158V200H0Z" fill="#8c63a3"/>`+dots(30,9,0,400,170,196,["#2b3a8f","#3d4fb0","#e6c3f0"],2)),
+  /* sep */ ()=>leaves(10,["🍂"],10)+land(
+    `<path d="M0 140Q100 118 200 136T400 126V200H0Z" fill="#d9a441"/>`+
+    bjork(40,148,64,"#f2c230")+bjork(72,150,46,"#f6d24a")+bjork(330,144,70,"#efb820")+bjork(364,148,50,"#f2c230")+
+    `<path d="M0 166Q140 148 260 164T400 158V200H0Z" fill="#b8762f"/>`+dots(36,11,0,400,170,196,"#d81e2c",1.8)),
+  /* okt */ ()=>leaves(22,["🍁","🍂"],12)+land(
+    `<path d="M0 140Q100 120 200 136T400 128V200H0Z" fill="#5a3218"/>`+
+    [[40,"#e0662a"],[78,"#b83b1e"],[118,"#f2a03d"],[300,"#d2482a"],[340,"#f08a2b"],[378,"#b83b1e"]].map(([x,c],i)=>bjork(x,148+i%2*4,50+i%3*10,c)).join("")+
+    `<path d="M0 166Q140 150 260 164T400 158V200H0Z" fill="#3a2414"/>`+dots(30,13,0,400,170,196,["#e0662a","#f2a03d","#b83b1e"],2)),
+  /* nov */ ()=>rain(70,14)+land(
+    `<path d="M0 150Q100 138 200 148T400 142V200H0Z" fill="#2a333b"/>`+
+    `<rect x="270" y="88" width="3" height="66" fill="#11161a"/><path d="M266 88H280L276 94H270Z" fill="#11161a"/><circle cx="273" cy="96" r="22" fill="#ffd67a" opacity=".16"/><circle cx="273" cy="95" r="3" fill="#ffe7a8"/>`+
+    gran(110,152,40,"#141b21")+gran(138,154,28,"#141b21")+
+    `<path d="M0 166Q140 156 260 166T400 162V200H0Z" fill="#1f272e"/>`+
+    `<ellipse cx="270" cy="180" rx="40" ry="4" fill="#ffd67a" opacity=".12"/><ellipse cx="140" cy="186" rx="60" ry="5" fill="#7d8c99" opacity=".18"/>`),
+  /* des */ ()=>DECO+topsvg(`<path d="M-5 4Q100 40 200 4T405 4" stroke="#1d1d1d" stroke-width="1.2" fill="none"/>`+
+    Array.from({length:26},(_,i)=>{const x=i*16+4,y=4+18*Math.sin(Math.PI*((x%200)/200));return `<circle class="bulb" style="animation-delay:${-(i%5)*.6}s" cx="${x}" cy="${y+4}" r="3.2" fill="${["#ff4d4d","#ffd23f","#4dd27a","#4da3ff","#ff8de0"][i%5]}"/>`;}).join(""))+
+    stars(30,15,35)+snow(50,16)+land(
+    `<circle cx="300" cy="45" r="14" fill="#fff6d8" opacity=".9"/>`+
+    hus(80,160,40,"#6e2a20","#f1f5f9","#ffcf5a",1)+hus(135,164,28,"#7c5a2b","#f1f5f9","#ffcf5a",1)+
+    `<g>${gran(240,172,92,"#0f5a33")}${dots(16,17,216,264,94,168,["#ff4d4d","#ffd23f","#4da3ff","#fff"],2.3)}<path class="glow" d="${starPath(240,78,8)}" fill="#ffd23f"/></g>`+
+    gran(300,166,40,"#0c3d24",1)+gran(326,168,30,"#0c3d24",1)+
+    `<path d="M0 168Q140 154 260 170T400 164V200H0Z" fill="#eef4f9"/>`)
+];
+const NORDLYS=winter=>stars(90,21,60)+aurora(winter?1:.7)+aurora(winter?.7:.45,1)+(winter?snow(18,22):"")+land(
+  `<rect x="0" y="150" width="400" height="50" fill="#3ee6a0" opacity="${winter?.08:.05}"/>`+
+  `<path d="M0 150L40 105L75 132L120 80L165 128L210 96L250 140L300 88L345 125L400 100V200H0Z" fill="#1b3550"/>`+`<path d="M0 162L60 130L110 150L170 118L230 152L290 124L350 150L400 132V200H0Z" fill="#0f2236"/>`+
+  (winter?topp(120,80,14)+topp(300,88,15)+topp(40,105,10)+topp(210,96,10)+topp(170,118,9,"#e4f1fb",.6)+topp(290,124,9,"#e4f1fb",.6):"")+
+  gran(30,172,36,"#03080f",winter)+gran(58,174,26,"#03080f",winter)+gran(360,170,40,"#03080f",winter)+gran(388,172,28,"#03080f",winter)+
+  `<path d="M0 172Q140 162 260 172T400 168V200H0Z" fill="#050d17"/>`);
+const REGNBUE=()=>{
+  const arc=(cx,cy,r0,w)=>["#e53935","#fb8c00","#fdd835","#43a047","#1e88e5","#8e24aa"].map((c,i)=>`<path d="M${cx-r0+i*w} ${cy}A${r0-i*w} ${r0-i*w} 0 0 1 ${cx+r0-i*w} ${cy}" stroke="${c}" stroke-width="${w}" fill="none"/>`).join("");
+  const sky=(cx,cy,s)=>`<g fill="#fff"><circle cx="${cx}" cy="${cy}" r="${s}"/><circle cx="${cx+s}" cy="${cy-s*.4}" r="${s*1.2}"/><circle cx="${cx+s*2.2}" cy="${cy}" r="${s}"/></g>`;
+  const em=["🦄","🌈","🎉","🍭","⭐","🐸","🍕","🎈","🦖","🌮","🍩","🐙","🦩","🍉","✨","🤪","🐳","🧁"];
+  return `<svg class="topl rb" viewBox="0 0 400 120" preserveAspectRatio="xMaxYMin slice">${arc(360,110,70,9)}${sky(290,108,10)}${sky(395,104,9)}</svg>`+
+    parts(22,"emo",{seed:31,dmin:12,dmax:26,smin:20,smax:34,html:r=>em[Math.floor(r()*em.length)]})+
+    parts(14,"star rbstar",{seed:32,top:90,dmin:1.5,dmax:4,smin:1,smax:1})+
+    land(arc(120,205,150,14)+sky(10,198,16)+sky(210,200,14)+`<path d="M0 185Q100 170 200 186T400 180V200H0Z" fill="#9be7a4"/>`+dots(30,33,0,400,186,199,["#ff6fb5","#ffd23f","#fff","#7ac7ff"],2.2));
+};
+function lagScene(t){
+  if(t==="arstid"){
+    const h=SCENER[now.getMonth()]();
+    if(!h.startsWith(DECO)) return {bg:h,deco:""};
+    const i=h.indexOf("</svg>")+6; return {deco:h.slice(1,i),bg:h.slice(i)};
+  }
+  return {bg:lagScene2(t),deco:""};
+}
+function lagScene2(t){
+  if(t==="nordlys"){const m=now.getMonth(); return NORDLYS(m>=10||m<=1);}
+  if(t==="regnbue") return REGNBUE();
+  return "";
+}
+
 const TEMAER=[["arstid","Årstid"],["serios","Seriøs"],["nordlys","Nordlys"],["mork","Mørk"],["regnbue","Regnbue"]];
 function settTema(t){
   const v=temaVars(t), r=document.documentElement;
   r.dataset.theme=t;
   r.style.cssText=Object.entries(v).map(([k,x])=>`--${k}:${x}`).join(";");
   const m=document.querySelector('meta[name="theme-color"]'); if(m)m.content=v.bg;
+  const sc=lagScene(t); $("scene").innerHTML=sc.bg; $("hdrDeco").innerHTML=sc.deco;
+  $("scene").style.setProperty("--hh",document.querySelector("header").offsetHeight+"px");
 }
 
 /* ================= UI ================= */
