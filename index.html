@@ -89,6 +89,43 @@
   .catb[aria-expanded="true"] .chev{transform:rotate(90deg)}
   .cat .list{border:0;border-top:1px solid var(--line);border-radius:0;background:var(--bg)}
   @media(prefers-reduced-motion:reduce){.catb .chev{transition:none}}
+  /* 10 år */
+  .trhead .t{font-size:17px;font-weight:700;margin:2px 2px 2px}
+  .trhead .s{color:var(--dim);font-size:12.5px;margin:0 2px 8px}
+  .trhead b{color:var(--txt)}
+  .trchart{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 4px 0;overflow:hidden}
+  .trchart svg{display:block}
+  .trchart .gl{stroke:var(--line);stroke-width:1}
+  .trchart .ax{fill:var(--faint);font-size:10.5px}
+  .trchart .val{fill:var(--txt);font-size:12px;font-weight:700}
+  .trchart .ln{fill:none;stroke:var(--red);stroke-width:2.5;stroke-linejoin:round}
+  .trchart .area{fill:var(--redbg);opacity:.6}
+  .trchart .avg{stroke:var(--gold);stroke-width:1.5;stroke-dasharray:5 4}
+  .trchart circle{fill:var(--bg);stroke:var(--red);stroke-width:2.5}
+  .trchart circle.hi{fill:var(--red)}
+  .trchart circle.lo{fill:var(--bg);stroke:var(--dim)}
+  .trchart circle.cur{stroke:#fff}
+  .trchart .pt{cursor:pointer}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 2px 0;color:var(--dim);font-size:11.5px;align-items:center}
+  .legend span{display:inline-flex;align-items:center;gap:5px}
+  .legend i{font-style:normal}
+  .avgk{display:inline-block;width:16px;border-top:1.5px dashed var(--gold)}
+  .mxwrap{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 6px 4px}
+  .mx{display:grid;gap:4px 2px;align-items:center}
+  .mh{font-size:10.5px;color:var(--faint);text-align:center;background:none;border:0;padding:4px 0;font-variant-numeric:tabular-nums}
+  .mh.yr{cursor:pointer;border-radius:6px}
+  .mh.cur{color:#fff;font-weight:700;background:var(--panel2)}
+  .ml{font-size:12px;line-height:1.15}
+  .ml b{display:block;font-size:12.5px}
+  .ml span{color:var(--dim);font-size:10.5px}
+  .mc{display:flex;justify-content:center}
+  .dot{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:700}
+  .dot.wd{background:var(--red);color:#fff}
+  .dot.we{border:1.5px solid var(--line);color:var(--faint)}
+  .dot.same{background:var(--redbg);color:var(--red);border:1.5px dashed var(--red)}
+  .ml.sum{border-top:1px solid var(--line);padding-top:6px}
+  .sumc{border-top:1px solid var(--line);padding-top:6px;text-align:center;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}
+  @media(max-width:400px){.dot{width:19px;height:19px;font-size:8px}.mx{grid-template-columns:82px repeat(11,minmax(0,1fr))!important}}
   /* faner */
   .tabs{display:flex;gap:0;margin-top:8px;border:1px solid var(--line);border-radius:9px;overflow:hidden;max-width:360px}
   .tabs button{flex:1;background:var(--panel);color:var(--dim);border:0;height:34px;font-size:14px;font-weight:600;cursor:pointer}
@@ -141,6 +178,7 @@
   <nav class="tabs" id="tabs">
     <button data-tab="oversikt">Oversikt</button>
     <button data-tab="kalender">Kalender</button>
+    <button data-tab="trend">10 år</button>
   </nav>
 </header>
 
@@ -153,6 +191,14 @@
   <section id="vKalender" hidden>
     <div class="chips" id="chips"></div>
     <div class="grid" id="grid"></div>
+  </section>
+  <section id="vTrend" hidden>
+    <div class="trhead" id="trHead"></div>
+    <div class="trchart" id="trChart"></div>
+    <div class="legend"><span><i class="dot wd">ma</i> hverdag</span><span><i class="dot we">lø</i> helg</span><span><i class="dot same">ma</i> 17. mai = 2. pinsedag</span><span><i class="avgk"></i> snitt</span></div>
+    <h2>Dager som flytter seg</h2>
+    <div class="mxwrap" id="trMatrix"></div>
+    <p class="note">Skjærtorsdag, langfredag, 2. påskedag, Kristi himmelfartsdag og 2. pinsedag er alltid hverdager. Palmesøndag, 1. påskedag og 1. pinsedag er alltid søndager. Det er derfor de fem faste datoene over som avgjør hvor mange røde hverdager et år får. Trykk på et år for å se det i oversikten.</p>
   </section>
   <p class="note" id="schoolNote"></p>
 </main>
@@ -182,8 +228,14 @@
 <script>
 "use strict";
 /* ================= VERSJON ================= */
-const VERSION = "1.3.0";
+const VERSION = "1.4.0";
 const CHANGELOG = [
+  ["1.4.0","2026-11-29",[
+    "Ny fane «10 år»: kurve over røde hverdager per år fra valgt år og ti år frem, med snitt",
+    "Rutenett som markerer hvilken ukedag 1. jan, 1. mai, 17. mai og juledagene faller på hvert år",
+    "Markering når 17. mai og 2. pinsedag faller på samme dag",
+    "Trykk på et år for å åpne det i oversikten"
+  ]],
   ["1.3.0","2026-11-29",[
     "Forsiden fokuserer på røde dager som faller på en hverdag, med endring mot året før",
     "Røde dager som faller i helg er streket over i lista"
@@ -421,12 +473,17 @@ function init(){
   $("infoBtn").onclick=()=>$("info").showModal();
   $("infoClose").onclick=()=>$("info").close();
   $("changelog").innerHTML=CHANGELOG.map(([v,d,items])=>`<p style="margin:6px 0 2px"><b>v${v}</b> <span style="color:var(--dim)">${d}</span></p><ul style="margin:0;padding-left:18px">${items.map(i=>`<li>${i}</li>`).join("")}</ul>`).join("");
-  setTab(location.hash==="#kalender"?"kalender":"oversikt");
+  // trykk på et år i kurven eller rutenettet → åpne det året i oversikten
+  const toYear=e=>{const t=e.target.closest("[data-y]");if(!t)return;state.year=+t.dataset.y;state.open="red";setTab("oversikt");};
+  $("trChart").onclick=toYear; $("trMatrix").onclick=toYear;
+  let rz; window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(state.tab==="trend")render();},150);});
+  setTab({"#kalender":"kalender","#trend":"trend"}[location.hash]||"oversikt");
 }
 
 function setTab(t){
   state.tab=t;
-  $("vOversikt").hidden=t!=="oversikt"; $("vKalender").hidden=t!=="kalender";
+  $("vOversikt").hidden=t!=="oversikt"; $("vKalender").hidden=t!=="kalender"; $("vTrend").hidden=t!=="trend";
+  $("schoolNote").hidden=t==="trend";
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));
   if(t==="oversikt")closeSheet();
   render(); window.scrollTo({top:0});
@@ -444,7 +501,7 @@ function render(){
   const fn=FYLKER.find(f=>f[0]===state.fylke)[1];
   $("schoolNote").innerHTML=`Skoleferie vises for grunnskolen i <b>${fn}</b>. Kommuner kan avvike.`+
     (model.vEst||model.hEst?` <span class="badge">anslått</span> ${[model.vEst?"vinterferie":"",model.hEst?"høstferie":""].filter(Boolean).join(" og ")} for ${y} er anslått – ikke bekreftet skolerute.`:"");
-  if(state.tab==="oversikt") renderOversikt(y,fn); else renderKalender(y,S);
+  if(state.tab==="oversikt") renderOversikt(y,fn); else if(state.tab==="trend") renderTrend(); else renderKalender(y,S);
 }
 
 /* ---------- Oversikt (forside) ---------- */
@@ -545,6 +602,48 @@ function renderKalender(y,S){
     h+=`</div></div>`;
   }
   $("grid").innerHTML=h;
+}
+
+/* ---------- 10 år: røde hverdager per år ---------- */
+const FASTE=[[1,1,"Nyttårsdag"],[5,1,"Off. høytidsdag"],[5,17,"Grunnlovsdag"],[12,25,"1. juledag"],[12,26,"2. juledag"]];
+function renderTrend(){
+  const y0=state.year, ys=Array.from({length:11},(_,i)=>y0+i), cnt=ys.map(redWeekdays);
+  const avg=cnt.reduce((a,b)=>a+b,0)/cnt.length, mx=Math.max(...cnt), mn=Math.min(...cnt);
+  const who=v=>ys.filter((_,i)=>cnt[i]===v).join(", ");
+  $("trHead").innerHTML=`<div class="t">Røde hverdager ${y0}–${ys[10]}</div>
+    <div class="s">Snitt <b>${avg.toFixed(1).replace(".",",")}</b> per år · flest <b>${mx}</b> (${who(mx)}) · færrest <b>${mn}</b> (${who(mn)})</div>`;
+  drawTrend(ys,cnt,avg);
+  // rutenett: de fem faste datoene avgjør variasjonen
+  const cols=`grid-template-columns:96px repeat(${ys.length},minmax(0,1fr))`;
+  let h=`<div class="mx" style="${cols}"><div class="mh"></div>${ys.map(y=>`<button class="mh yr${y===now.getFullYear()?" cur":""}" data-y="${y}" aria-label="Vis ${y}">${String(y).slice(2)}</button>`).join("")}`;
+  for(const [m,d,n] of FASTE){
+    h+=`<div class="ml"><b>${d}. ${MND[m-1].slice(0,3).toLowerCase()}</b><span>${n}</span></div>`;
+    for(const y of ys){
+      const dt=CORE.D(y,m,d), w=CORE.dow(dt), pinse=CORE.key(CORE.add(CORE.easter(y),50))===CORE.key(dt);
+      const cls=pinse?"dot same":w<5?"dot wd":"dot we";
+      const tip=`${UKDL[w]} ${d}. ${MND[m-1].toLowerCase()} ${y}${pinse?" – samme dag som 2. pinsedag":""}`;
+      h+=`<div class="mc"><span class="${cls}" title="${tip}">${UKD[w]}</span></div>`;
+    }
+  }
+  h+=`<div class="ml sum"><b>Sum</b><span>røde hverdager</span></div>${cnt.map(c=>`<div class="mc sumc">${c}</div>`).join("")}</div>`;
+  $("trMatrix").innerHTML=h;
+}
+function drawTrend(ys,cnt,avg){
+  const box=$("trChart"), W=box.clientWidth||340, H=190, pl=30, pr=22, pt=22, pb=26;
+  const top=Math.max(10,Math.max(...cnt)+1), x=i=>pl+i*(W-pl-pr)/(ys.length-1), yv=v=>pt+(H-pt-pb)*(1-v/top);
+  let g="";
+  for(let v=0;v<=top;v+=2) g+=`<line x1="${pl}" x2="${W-pr}" y1="${yv(v)}" y2="${yv(v)}" class="gl"/><text x="${pl-6}" y="${yv(v)+4}" class="ax" text-anchor="end">${v}</text>`;
+  g+=`<line x1="${pl}" x2="${W-pr}" y1="${yv(avg)}" y2="${yv(avg)}" class="avg"/>`;
+  const pts=cnt.map((c,i)=>`${x(i)},${yv(c)}`).join(" ");
+  g+=`<polygon points="${pl},${yv(0)} ${pts} ${W-pr},${yv(0)}" class="area"/><polyline points="${pts}" class="ln"/>`;
+  cnt.forEach((c,i)=>{
+    const cur=ys[i]===now.getFullYear(), hi=c===Math.max(...cnt), lo=c===Math.min(...cnt);
+    g+=`<g class="pt" data-y="${ys[i]}"><circle cx="${x(i)}" cy="${yv(c)}" r="${cur?6:4.5}" class="${hi?"hi":lo?"lo":""}${cur?" cur":""}"/>
+      <text x="${x(i)}" y="${yv(c)-10}" text-anchor="middle" class="val">${c}</text>
+      <text x="${x(i)}" y="${H-8}" text-anchor="middle" class="ax">${W<420?String(ys[i]).slice(2):ys[i]}</text>
+      <rect x="${x(i)-12}" y="0" width="24" height="${H}" fill="transparent"/></g>`;
+  });
+  box.innerHTML=`<svg width="${W}" height="${H}" role="img" aria-label="Røde hverdager per år">${g}</svg>`;
 }
 
 /* neste røde dag: fra i dag i inneværende år, fra 1. januar i fremtidige år, ingen for tidligere år */

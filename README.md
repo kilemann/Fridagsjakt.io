@@ -1,4 +1,4 @@
-# Fridagsjakt v1.3.0
+# Fridagsjakt v1.4.0
 Hvor mye fri kan du forvente hvert år?
 
 Årsoversikt over norske helligdager, merkedager, skoleferier per fylke og inneklemte dager.
@@ -19,6 +19,7 @@ Nettside: https://kilemann.github.io/Fridagsjakt.io/
 `HOST` og `VINTER` i `index.html` (uke per fylke). År uten data blir merket «anslått».
 
 ## Versjoner
+- 1.4.0 – Ny fane «10 år» med kurve og markering av dagene.
 - 1.3.0 – Fokus på røde hverdager, med endring mot året før.
 - 1.2.0 – Renere forside med kategoriknapper som folder ut datoene.
 - 1.1.0 – Ny forside med sammendrag og datoer, kalender i egen fane, Agder som standard.

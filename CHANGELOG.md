@@ -1,5 +1,11 @@
 # Endringslogg – Fridagsjakt
 
+## v1.4.0 – 2026-11-29
+- Ny fane «10 år»: kurve over røde hverdager per år fra valgt år og ti år frem, med snitt
+- Rutenett som markerer hvilken ukedag 1. jan, 1. mai, 17. mai og juledagene faller på hvert år
+- Markering når 17. mai og 2. pinsedag faller på samme dag
+- Trykk på et år for å åpne det i oversikten
+
 ## v1.3.0 – 2026-11-29
 - Forsiden fokuserer på røde dager som faller på en hverdag, med endring mot året før
 - Røde dager som faller i helg er streket over i lista
