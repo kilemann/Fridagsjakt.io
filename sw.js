@@ -1,5 +1,5 @@
 // Fridagsjakt – service worker (offline)
-const CACHE = "fridagsjakt-1.6.0";
+const CACHE = "fridagsjakt-1.7.0";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon.svg"];
 
 self.addEventListener("install", e => {

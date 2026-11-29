@@ -1,4 +1,4 @@
-# Fridagsjakt v1.6.0
+# Fridagsjakt v1.7.0
 Hvor mye fri kan du forvente hvert år?
 
 Årsoversikt over norske helligdager, merkedager, skoleferier per fylke og inneklemte dager.
@@ -13,12 +13,19 @@ Nettside: https://kilemann.github.io/Fridagsjakt.io/
 - `CHANGELOG.md` – endringslogg
 
 ## Versjon står her
-`package.json`, `VERSION` og `CHANGELOG` i `index.html`, `CACHE` i `sw.js`, `CHANGELOG.md` og tittelen i denne fila.
+`package.json`, `VERSION` og `CHANGELOG` i `index.html`, `CACHE` i `sw.js`, `CHANGELOG.md` og tittelen i denne fila. En test sjekker at alle er like.
+
+## Tester
+```
+npm test
+```
+Krever Node 22 eller nyere, ingen avhengigheter. Testene laster koden rett fra `index.html` og kjører også på GitHub (Actions → Test) ved hver push. Gratis siden repoet er offentlig.
 
 ## Skoleferie-data
 `HOST` og `VINTER` i `index.html` (uke per fylke). År uten data blir merket «anslått».
 
 ## Versjoner
+- 1.7.0 – Feriesmart, fanene byttet om, automatiske tester.
 - 1.6.0 – Tegnede bakgrunnsscener per måned, levende nordlys og tullete regnbue.
 - 1.5.0 – Fem temaer, med Årstid (følger måneden) som standard.
 - 1.4.0 – Ny fane «10 år» med kurve og markering av dagene.

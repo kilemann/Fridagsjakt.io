@@ -1,5 +1,10 @@
 # Endringslogg – Fridagsjakt
 
+## v1.7.0 – 2026-11-29
+- Ny: Feriesmart – viser hvilke feriedager som gir mest sammenhengende fri rundt hver helligdag
+- Fanene er byttet om: Oversikt, 10 år, Kalender
+- Automatiske tester (påske, helligdager, ukenummer, skoleferier, Feriesmart og versjonsnummer) som kjører på GitHub ved hver endring
+
 ## v1.6.0 – 2026-11-29
 - Årstid: egen tegnet scene for hver måned – snø og nordlys i januar, påskesol, 17. mai-flagg, midnattssol, skjærgård, høstløv, regn i november og julemotiv i desember
 - Nordlys: levende, bølgende nordlys over fjell og fjord – kraftigere med snø i vintermånedene (nov–feb)

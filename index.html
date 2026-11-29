@@ -78,6 +78,10 @@
   .li.per{grid-template-columns:118px 1fr auto}
   .li .sub{display:block;color:var(--dim);font-size:11.5px}
   .li.empty{cursor:default;color:var(--dim);grid-template-columns:1fr}
+  .li.fs{grid-template-columns:96px 1fr auto}
+  .li.fs .dt{font-weight:700}
+  .li.fs b{font-weight:600}
+  .fsnote{font-size:11.5px}
   /* forside: nøkkeltall-linje og kategoriknapper */
   .sumline{margin:2px 4px 12px;color:var(--dim);font-size:13px;text-align:center}
   .sumline b{color:var(--txt);font-variant-numeric:tabular-nums}
@@ -237,8 +241,8 @@
   </div>
   <nav class="tabs" id="tabs">
     <button data-tab="oversikt">Oversikt</button>
-    <button data-tab="kalender">Kalender</button>
     <button data-tab="trend">10 år</button>
+    <button data-tab="kalender">Kalender</button>
   </nav>
   <div id="hdrDeco" aria-hidden="true"></div>
 </header>
@@ -291,8 +295,13 @@
 <script>
 "use strict";
 /* ================= VERSJON ================= */
-const VERSION = "1.6.0";
+const VERSION = "1.7.0";
 const CHANGELOG = [
+  ["1.7.0","2026-11-29",[
+    "Ny: Feriesmart – viser hvilke feriedager som gir mest sammenhengende fri rundt hver helligdag",
+    "Fanene er byttet om: Oversikt, 10 år, Kalender",
+    "Automatiske tester (påske, helligdager, ukenummer, skoleferier, Feriesmart og versjonsnummer) som kjører på GitHub ved hver endring"
+  ]],
   ["1.6.0","2026-11-29",[
     "Årstid: egen tegnet scene for hver måned – snø og nordlys i januar, påskesol, 17. mai-flagg, midnattssol, skjærgård, høstløv, regn i november og julemotiv i desember",
     "Nordlys: levende, bølgende nordlys over fjell og fjord – kraftigere med snø i vintermånedene (nov–feb)",
@@ -493,6 +502,62 @@ function buildYear(y,f){
   }
   periods.sort((a,b)=>a.from-b.from);
   return {map,work,redWeek,bridges,spans,periods,vEst:sh.vEst,hEst:sh.hEst};
+}
+
+/* ================= FERIESMART ================= */
+/* Finner feriedager som gir mest sammenhengende fri rundt røde hverdager.
+   Et forslag er et vindu [fra, til] der dagen før og dagen etter er vanlige arbeidsdager (vinduet er så langt
+   som mulig). Kostnad = arbeidsdager i vinduet (feriedager du må ta). Per helligdagsgruppe vises en «trapp»:
+   beste lengde for 1, 2 … maxCost feriedager, men bare trinn der hver ekstra feriedag gir minst 2 ekstra dager fri.
+   Julaften og nyttårsaften regnes som vanlige arbeidsdager. */
+const GRUPPENAVN={"Første nyttårsdag":"Nyttår","Skjærtorsdag":"Påske","Langfredag":"Påske","Andre påskedag":"Påske",
+  "Offentlig høytidsdag":"1. mai","Kristi himmelfartsdag":"Kristi himmelfart","Grunnlovsdag":"17. mai",
+  "Andre pinsedag":"Pinse","Første juledag":"Jul","Andre juledag":"Jul"};
+function feriesmart(y,maxCost=5){
+  const {add,key,dow}=CORE;
+  const red=new Set([y-1,y,y+1].flatMap(v=>CORE.holidays(v)).map(([d])=>key(d)));
+  const off=d=>dow(d)>=5||red.has(key(d));
+  // røde hverdager i året, gruppert når de ligger tett (≤ 8 dager)
+  const seen=new Set(), anchors=[];
+  for(const [d,n] of CORE.holidays(y).slice().sort((a,b)=>a[0]-b[0])){
+    if(dow(d)>=5)continue; const k=key(d);
+    if(seen.has(k)){anchors[anchors.length-1].names.push(n);continue;}
+    seen.add(k); anchors.push({d,names:[n]});
+  }
+  const groups=[];
+  for(const a of anchors){
+    const g=groups[groups.length-1];
+    if(g&&Math.round((a.d-g.days[g.days.length-1])/864e5)<=8){g.days.push(a.d);g.names.push(...a.names);}
+    else groups.push({days:[a.d],names:[...a.names]});
+  }
+  const used=new Set(), out=[];
+  for(const g of groups){
+    const cand=[];
+    for(const r of g.days){
+      for(let i=0;i<=16;i++){
+        const a=add(r,-i); if(off(add(a,-1)))continue;            // starten må komme rett etter en arbeidsdag
+        for(let j=0;j<=16;j++){
+          const b=add(r,j); if(off(add(b,1)))continue;             // slutten må komme rett før en arbeidsdag
+          if(a.getFullYear()!==y)continue;                         // starter i fjor → hører til fjorårets jul
+          const id=key(a)+"-"+key(b); if(used.has(id))continue;
+          let cost=0, work=[]; for(let d=a;d<=b;d=add(d,1)) if(!off(d)){cost++;work.push(d);}
+          if(cost<1||cost>maxCost)continue;
+          used.add(id); cand.push({from:a,to:b,cost,len:Math.round((b-a)/864e5)+1,work});
+        }
+      }
+    }
+    // trapp: ta med et trinn bare når hver ekstra feriedag gir minst 2 ekstra dager fri
+    const steps=[];
+    for(let c=1;c<=maxCost;c++){
+      const s=cand.filter(x=>x.cost===c).sort((p,q)=>q.len-p.len||p.from-q.from)[0];
+      if(!s)continue;
+      const prev=steps[steps.length-1];
+      if(!prev||(s.len-prev.len)/(s.cost-prev.cost)>=2) steps.push({...s,ratio:s.len/s.cost});
+    }
+    const name=[...new Set(g.names.map(n=>GRUPPENAVN[n]||n))].join(" og ");
+    if(steps.length)out.push({name,anchor:g.days[0],steps});
+  }
+  return out;
 }
 
 /* ================= TEMAER ================= */
@@ -818,7 +883,22 @@ function renderOversikt(y,fn){
   const firstOf=(items,txt)=>items.length?"Første: "+txt(items[0]):"";
   const sub=(items,getKey,txt)=>y<now.getFullYear()?firstOf(items,txt):nextOf(items,getKey,txt);
 
+  // feriesmart
+  const fsm=feriesmart(y), alle=fsm.flatMap(g=>g.steps.map(st=>({...st,name:g.name})));
+  const topp=alle.slice().sort((a,b)=>b.ratio-a.ratio||b.len-a.len)[0];
+  const fd=n=>n===1?"1 feriedag":`${n} feriedager`;
+  const kort=d=>`${UKD[CORE.dow(d)]} ${fD(d)}`;
+  const fsRows=fsm.length?fsm.map(g=>g.steps.map((st,i)=>{
+    const k=CORE.key(st.from), tf=st.work.length<=2?st.work.map(kort).join(" og "):`${kort(st.work[0])} – ${kort(st.work[st.work.length-1])}`;
+    return `<div class="li fs${CORE.key(st.to)<todayKey?" past":""}" data-k="${CORE.key(st.work[0])}"><span class="dt">${i?"":g.name}</span>
+      <span><b>${fd(st.cost)} → ${st.len} dager fri</b><span class="sub">${kort(st.from)} – ${kort(st.to)}${st.from.getFullYear()!==st.to.getFullYear()?" "+st.to.getFullYear():""} · ta fri ${tf}</span></span>
+      <span class="tag">×${st.ratio.toFixed(1).replace(".",",")}</span></div>`;}).join("")).join("")
+    :`<div class="li empty">Ingen røde hverdager å bygge på i ${y}.</div>`;
+
   const cats=[
+    {c:"fs",t:"Feriesmart",col:"var(--acc)",n:fsm.length,
+     s:topp?`Beste: ${topp.name} – ${fd(topp.cost)} gir ${topp.len} dager fri`:"Ingen forslag i år",rows:fsRows+
+       `<div class="li empty fsnote">Fri = helg + røde dager + feriedagene du tar. Julaften og nyttårsaften regnes som arbeidsdager. ×-tallet er dager fri per feriedag.</div>`},
     {c:"red",t:`Røde hverdager`,col:"var(--red)",n:model.redWeek,
      s:`av ${hol.length} røde dager · ${diffTxt(model.redWeek-redWeekdays(y-1),y-1)}`,rows:redRows},
     {c:"bridge",t:`Inneklemte dager`,col:"var(--green)",n:model.spans.length,
