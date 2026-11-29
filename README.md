@@ -1,2 +1,22 @@
-# Fridagsjakt.io
-Hvor mye fri kan du forvente hvert år
+# Fridagsjakt v1.0.0
+Hvor mye fri kan du forvente hvert år?
+
+Årsoversikt over norske helligdager, merkedager, skoleferier per fylke og inneklemte dager.
+Alle helligdager beregnes lokalt ut fra påskedatoen, så appen virker uten nett (PWA).
+
+Nettside: https://kilemann.github.io/Fridagsjakt.io/
+
+## Filer
+- `index.html` – hele appen (HTML/CSS/JS)
+- `manifest.webmanifest`, `sw.js`, `icon.svg` – installering og offline
+- `package.json` – versjonen (leses av samlesida)
+- `CHANGELOG.md` – endringslogg
+
+## Versjon står her
+`package.json`, `VERSION` og `CHANGELOG` i `index.html`, `CACHE` i `sw.js`, `CHANGELOG.md` og tittelen i denne fila.
+
+## Skoleferie-data
+`HOST` og `VINTER` i `index.html` (uke per fylke). År uten data blir merket «anslått».
+
+## Versjoner
+- 1.0.0 – Første versjon.

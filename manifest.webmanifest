@@ -1,0 +1,14 @@
+{
+  "name": "Fridagsjakt",
+  "short_name": "Fridagsjakt",
+  "description": "Årsoversikt over norske helligdager, merkedager og skoleferier",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f1724",
+  "theme_color": "#0f1724",
+  "lang": "no",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
