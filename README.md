@@ -1,4 +1,4 @@
-# Fridagsjakt v1.7.0
+# Fridagsjakt v1.8.0
 Hvor mye fri kan du forvente hvert år?
 
 Årsoversikt over norske helligdager, merkedager, skoleferier per fylke og inneklemte dager.
@@ -25,6 +25,7 @@ Krever Node 22 eller nyere, ingen avhengigheter. Testene laster koden rett fra `
 `HOST` og `VINTER` i `index.html` (uke per fylke). År uten data blir merket «anslått».
 
 ## Versjoner
+- 1.8.0 – Tydeligere temaknapp med valgvindu.
 - 1.7.0 – Feriesmart, fanene byttet om, automatiske tester.
 - 1.6.0 – Tegnede bakgrunnsscener per måned, levende nordlys og tullete regnbue.
 - 1.5.0 – Fem temaer, med Årstid (følger måneden) som standard.

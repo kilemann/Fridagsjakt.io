@@ -180,3 +180,10 @@ test('Fanene står i rekkefølgen Oversikt, 10 år, Kalender', () => {
   const faner = [...les('index.html').matchAll(/<button data-tab="(\w+)">/g)].map(m => m[1]);
   assert.deepEqual(faner, ['oversikt', 'trend', 'kalender']);
 });
+
+test('Temavalget er en egen knapp som åpner et valgvindu', () => {
+  const h = les('index.html');
+  assert.match(h, /<button id="temaBtn" class="temab"/);
+  assert.match(h, /<dialog id="temaDlg"/);
+  assert.ok(!h.includes('<select id="tema"'), 'gammel nedtrekksliste er borte');
+});

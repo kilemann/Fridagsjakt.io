@@ -1,5 +1,9 @@
 # Endringslogg – Fridagsjakt
 
+## v1.8.0 – 2026-11-29
+- Temavalget er nå en tydelig knapp i aksentfargen med palett-ikon og navnet på temaet
+- Knappen åpner et valgvindu med forhåndsvisning av alle fem temaene
+
 ## v1.7.0 – 2026-11-29
 - Ny: Feriesmart – viser hvilke feriedager som gir mest sammenhengende fri rundt hver helligdag
 - Fanene er byttet om: Oversikt, 10 år, Kalender
