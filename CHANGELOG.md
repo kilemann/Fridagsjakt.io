@@ -1,5 +1,10 @@
 # Endringslogg – Fridagsjakt
 
+## v1.5.0 – 2026-11-29
+- Fem temaer å velge mellom: Årstid, Seriøs, Nordlys, Mørk og Regnbue
+- Årstid er standard: bakgrunnen følger måneden etter norske forhold (mørketid, påskesol, 17. mai, midnattssol, høstfarger, advent …)
+- Valgt tema huskes
+
 ## v1.4.0 – 2026-11-29
 - Ny fane «10 år»: kurve over røde hverdager per år fra valgt år og ti år frem, med snitt
 - Rutenett som markerer hvilken ukedag 1. jan, 1. mai, 17. mai og juledagene faller på hvert år
