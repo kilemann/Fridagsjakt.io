@@ -1,5 +1,10 @@
 # Endringslogg – Fridagsjakt
 
+## v1.2.0 – 2026-11-29
+- Renere forside: de fire listene er nå knapper som folder ut datoene når du trykker
+- Hver knapp viser antall og hva som kommer neste
+- Nøkkeltallene er samlet på én linje under neste fridag
+
 ## v1.1.0 – 2026-11-29
 - Ny forside «Oversikt»: neste fridag, nøkkeltall og lister med datoer
 - Lister: røde dager, inneklemte dager (hvor mange dager fri du får), skoleferier med fra–til og antall skolefrie dager, merkedager

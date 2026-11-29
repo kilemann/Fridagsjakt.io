@@ -73,6 +73,21 @@
   .li.per{grid-template-columns:118px 1fr auto}
   .li .sub{display:block;color:var(--dim);font-size:11.5px}
   .li.empty{cursor:default;color:var(--dim);grid-template-columns:1fr}
+  /* forside: nøkkeltall-linje og kategoriknapper */
+  .sumline{margin:2px 4px 12px;color:var(--dim);font-size:13px;text-align:center}
+  .sumline b{color:var(--txt);font-variant-numeric:tabular-nums}
+  .cats{display:flex;flex-direction:column;gap:8px}
+  .cat{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .catb{width:100%;display:grid;grid-template-columns:6px 1fr auto 18px;gap:12px;align-items:center;
+    background:none;border:0;color:var(--txt);padding:12px 14px 12px 0;text-align:left;cursor:pointer;min-height:60px;font:inherit}
+  .catb .bar{align-self:stretch;border-radius:0 4px 4px 0}
+  .catb .t{font-size:15px;font-weight:700}
+  .catb .s{display:block;color:var(--dim);font-size:12.5px;font-weight:400;margin-top:2px}
+  .catb .n{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+  .catb .chev{color:var(--dim);transition:transform .15s;font-size:14px}
+  .catb[aria-expanded="true"] .chev{transform:rotate(90deg)}
+  .cat .list{border:0;border-top:1px solid var(--line);border-radius:0;background:var(--bg)}
+  @media(prefers-reduced-motion:reduce){.catb .chev{transition:none}}
   /* faner */
   .tabs{display:flex;gap:0;margin-top:8px;border:1px solid var(--line);border-radius:9px;overflow:hidden;max-width:360px}
   .tabs button{flex:1;background:var(--panel);color:var(--dim);border:0;height:34px;font-size:14px;font-weight:600;cursor:pointer}
@@ -131,15 +146,8 @@
 <main>
   <section id="vOversikt">
     <div class="hero" id="hero"></div>
-    <div class="stats" id="stats"></div>
-    <h2 id="listTitle"></h2>
-    <div class="list" id="list"></div>
-    <h2 id="brTitle"></h2>
-    <div class="list" id="brList"></div>
-    <h2 id="skTitle"></h2>
-    <div class="list" id="skList"></div>
-    <h2 id="mkTitle"></h2>
-    <div class="list" id="mkList"></div>
+    <p class="sumline" id="sumline"></p>
+    <div class="cats" id="cats"></div>
   </section>
   <section id="vKalender" hidden>
     <div class="chips" id="chips"></div>
@@ -173,8 +181,13 @@
 <script>
 "use strict";
 /* ================= VERSJON ================= */
-const VERSION = "1.1.0";
+const VERSION = "1.2.0";
 const CHANGELOG = [
+  ["1.2.0","2026-11-29",[
+    "Renere forside: de fire listene er nå knapper som folder ut datoene når du trykker",
+    "Hver knapp viser antall og hva som kommer neste",
+    "Nøkkeltallene er samlet på én linje under neste fridag"
+  ]],
   ["1.1.0","2026-11-29",[
     "Ny forside «Oversikt»: neste fridag, nøkkeltall og lister med datoer",
     "Lister: røde dager, inneklemte dager (hvor mange dager fri du får), skoleferier med fra–til og antall skolefrie dager, merkedager",
@@ -365,6 +378,7 @@ const state={
   fylke:LS.get("fylke","agder"),
   show:LS.get("show",{red:true,mark:true,school:true,bridge:true}),
   tab:"oversikt",
+  open:null,                      // hvilken kategori som er åpen på forsiden
   sel:null
 };
 const LAYERS=[["red","Røde dager","var(--red)"],["mark","Merkedager","var(--gold)"],
@@ -392,7 +406,12 @@ function init(){
   $("grid").onclick=e=>{const d=e.target.closest(".d[data-k]");if(d)openDay(+d.dataset.k);};
   // trykk på en rad i oversikten → vis dagen i kalenderen
   const toCal=e=>{const r=e.target.closest("[data-k]");if(!r)return;setTab("kalender");showDay(+r.dataset.k);};
-  ["list","brList","skList","mkList","hero"].forEach(id=>$(id).onclick=toCal);
+  $("hero").onclick=toCal;
+  $("cats").onclick=e=>{
+    const b=e.target.closest(".catb");
+    if(b){const c=b.dataset.c; state.open=state.open===c?null:c; render(); return;}
+    toCal(e);
+  };
   $("shClose").onclick=closeSheet;
   $("infoBtn").onclick=()=>$("info").showModal();
   $("infoClose").onclick=()=>$("info").close();
@@ -438,37 +457,48 @@ function renderOversikt(y,fn){
       <div class="dt2">${UKDL[CORE.dow(d)]} ${fD(d)} ${d.getFullYear()} · uke ${CORE.isoWeek(d)}</div></div>`;
   } else $("hero").hidden=true;
 
-  $("stats").innerHTML=stat(model.work,"arbeidsdager")+stat(daysInYear-model.work,"fridager i alt")+
-    stat(model.redWeek,"røde hverdager")+stat(model.bridges.length,"inneklemte");
+  $("sumline").innerHTML=`<b>${model.work}</b> arbeidsdager · <b>${daysInYear-model.work}</b> fridager i alt`;
 
-  // røde dager
+  // radene for hver kategori
   const hol=CORE.holidays(y).slice().sort((a,b)=>a[0]-b[0]);
-  $("listTitle").textContent=`Røde dager ${y} (${hol.length})`;
-  $("list").innerHTML=hol.map(([d,n])=>row(d,n,CORE.dow(d)>=5?"helg":"uke "+CORE.isoWeek(d))).join("");
-
-  // inneklemte dager
-  $("brTitle").textContent=`Inneklemte dager ${y}`;
-  $("brList").innerHTML=model.spans.length?model.spans.map(s=>{
+  const redRows=hol.map(([d,n])=>row(d,n,CORE.dow(d)>=5?"helg":"uke "+CORE.isoWeek(d))).join("");
+  const brRows=model.spans.length?model.spans.map(s=>{
     const k=CORE.key(s.day);
     return `<div class="li per${k<todayKey?" past":""}" data-k="${k}"><span class="dt">${UKD[CORE.dow(s.day)]} ${fD(s.day)}</span>
       <span>Ta fri → ${s.len} dager fri<span class="sub">${UKD[CORE.dow(s.from)]} ${fR(s.from,s.to)}</span></span>
       <span class="tag">uke ${CORE.isoWeek(s.day)}</span></div>`;}).join("")
     :`<div class="li empty">Ingen inneklemte dager i ${y}.</div>`;
-
-  // skoleferier
-  $("skTitle").textContent=`Skoleferier ${y} – ${fn}`;
-  $("skList").innerHTML=model.periods.map(p=>{
+  const skRows=model.periods.map(p=>{
     let wd=0; for(let d=new Date(p.from);d<=p.to;d=CORE.add(d,1)){const c=model.map.get(CORE.key(d));if(CORE.dow(d)<5&&!(c&&c.red.length))wd++;}
     const nm=p.name.replace(/ \(uke \d+\)/,""), uke=(p.name.match(/uke \d+/)||[""])[0];
     const sub=p.name==="Juleferie"&&p.from.getMonth()===0?"fortsetter fra året før":`${wd} skoledager fri`;
     return `<div class="li per${CORE.key(p.to)<todayKey?" past":""}" data-k="${CORE.key(p.from)}"><span class="dt">${fR(p.from,p.to)}</span>
       <span>${nm}<span class="sub">${sub}</span></span>
       <span class="tag">${p.est?'<span class="badge">anslått</span>':uke}</span></div>`;}).join("");
-
-  // merkedager
   const mk=CORE.markdays(y).slice().sort((a,b)=>a[0]-b[0]);
-  $("mkTitle").textContent=`Merkedager ${y}`;
-  $("mkList").innerHTML=mk.map(([d,n])=>row(d,n,"uke "+CORE.isoWeek(d))).join("");
+  const mkRows=mk.map(([d,n])=>row(d,n,"uke "+CORE.isoWeek(d))).join("");
+
+  // undertekst: neste kommende i lista (eller første, for andre år)
+  const nextOf=(items,getKey,txt)=>{const it=items.find(i=>getKey(i)>=todayKey); return it?(y===now.getFullYear()?"Neste: ":"Første: ")+txt(it):"Ingen flere i år";};
+  const firstOf=(items,txt)=>items.length?"Første: "+txt(items[0]):"";
+  const sub=(items,getKey,txt)=>y<now.getFullYear()?firstOf(items,txt):nextOf(items,getKey,txt);
+
+  const cats=[
+    {c:"red",t:`Røde dager`,col:"var(--red)",n:hol.length,
+     s:`${model.redWeek} på hverdager, ${hol.length-model.redWeek} i helg`,rows:redRows},
+    {c:"bridge",t:`Inneklemte dager`,col:"var(--green)",n:model.spans.length,
+     s:model.spans.length?sub(model.spans,i=>CORE.key(i.day),i=>`${UKD[CORE.dow(i.day)]} ${fD(i.day)} gir ${i.len} dager fri`):"Ingen i år",rows:brRows},
+    {c:"school",t:`Skoleferier – ${fn}`,col:"var(--blue)",n:model.periods.length,
+     s:sub(model.periods,i=>CORE.key(i.to),i=>`${i.name.replace(/ \(uke \d+\)/,"")}, ${fR(i.from,i.to)}`),rows:skRows},
+    {c:"mark",t:`Merkedager`,col:"var(--gold)",n:mk.length,
+     s:sub(mk,i=>CORE.key(i[0]),i=>`${i[1].replace(/ \(.*\)/,"")}, ${fD(i[0])}`),rows:mkRows}
+  ];
+  $("cats").innerHTML=cats.map(x=>{const o=state.open===x.c;
+    return `<div class="cat"><button class="catb" data-c="${x.c}" aria-expanded="${o}">
+      <span class="bar" style="background:${x.col}"></span>
+      <span><span class="t">${x.t}</span><span class="s">${x.s}</span></span>
+      <span class="n">${x.n}</span><span class="chev">▶</span></button>
+      ${o?`<div class="list">${x.rows}</div>`:""}</div>`;}).join("");
 }
 const row=(d,n,tag)=>{const k=CORE.key(d);
   return `<div class="li${k<todayKey?" past":""}" data-k="${k}"><span class="dt">${fD(d)}</span>
