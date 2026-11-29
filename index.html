@@ -70,6 +70,23 @@
   .li .wd{color:var(--dim)}
   .li .tag{font-size:11px;color:var(--dim)}
   .li.past{opacity:.45}
+  .li.per{grid-template-columns:118px 1fr auto}
+  .li .sub{display:block;color:var(--dim);font-size:11.5px}
+  .li.empty{cursor:default;color:var(--dim);grid-template-columns:1fr}
+  /* faner */
+  .tabs{display:flex;gap:0;margin-top:8px;border:1px solid var(--line);border-radius:9px;overflow:hidden;max-width:360px}
+  .tabs button{flex:1;background:var(--panel);color:var(--dim);border:0;height:34px;font-size:14px;font-weight:600;cursor:pointer}
+  .tabs button.on{background:var(--blue);color:#fff}
+  #chips{margin-bottom:10px}
+  /* neste fridag */
+  .hero{background:linear-gradient(135deg,#3a1f2b,#172234);border:1px solid var(--line);border-left:4px solid var(--red);
+    border-radius:12px;padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:14px;cursor:pointer}
+  .hero[hidden]{display:none}
+  .hero .big{font-size:40px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:var(--red);min-width:56px;text-align:center}
+  .hero .big small{display:block;font-size:11px;font-weight:600;color:var(--dim);margin-top:3px}
+  .hero .lbl{color:var(--dim);font-size:12px}
+  .hero .nm{font-size:18px;font-weight:700}
+  .hero .dt2{color:#c8d3e3;font-size:13px}
   .note{color:var(--dim);font-size:11.5px;margin:8px 2px}
   .badge{font-size:10px;border:1px solid var(--gold);color:var(--gold);border-radius:6px;padding:0 4px;margin-left:4px}
   /* detaljpanel */
@@ -104,15 +121,30 @@
   <div class="row2">
     <select id="fylke" aria-label="Fylke"></select>
     <button id="todayBtn" class="todayb">I dag</button>
-    <div class="chips" id="chips"></div>
   </div>
+  <nav class="tabs" id="tabs">
+    <button data-tab="oversikt">Oversikt</button>
+    <button data-tab="kalender">Kalender</button>
+  </nav>
 </header>
 
 <main>
-  <div class="stats" id="stats"></div>
-  <div class="grid" id="grid"></div>
-  <h2 id="listTitle"></h2>
-  <div class="list" id="list"></div>
+  <section id="vOversikt">
+    <div class="hero" id="hero"></div>
+    <div class="stats" id="stats"></div>
+    <h2 id="listTitle"></h2>
+    <div class="list" id="list"></div>
+    <h2 id="brTitle"></h2>
+    <div class="list" id="brList"></div>
+    <h2 id="skTitle"></h2>
+    <div class="list" id="skList"></div>
+    <h2 id="mkTitle"></h2>
+    <div class="list" id="mkList"></div>
+  </section>
+  <section id="vKalender" hidden>
+    <div class="chips" id="chips"></div>
+    <div class="grid" id="grid"></div>
+  </section>
   <p class="note" id="schoolNote"></p>
 </main>
 
@@ -141,8 +173,15 @@
 <script>
 "use strict";
 /* ================= VERSJON ================= */
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
 const CHANGELOG = [
+  ["1.1.0","2026-11-29",[
+    "Ny forside «Oversikt»: neste fridag, nøkkeltall og lister med datoer",
+    "Lister: røde dager, inneklemte dager (hvor mange dager fri du får), skoleferier med fra–til og antall skolefrie dager, merkedager",
+    "Kalenderen er flyttet til egen fane – trykk på en rad i oversikten for å se dagen i kalenderen",
+    "Agder er standard fylke",
+    "Nøkkeltall: «fridager i alt» erstatter nedtellingen, som nå står øverst"
+  ]],
   ["1.0.0","2026-11-29",[
     "Første versjon: årsoversikt med 12 måneder og ukenummer",
     "Alle offentlige helligdager beregnet ut fra påske (Meeus/Gauss)",
@@ -254,22 +293,22 @@ function schoolHolidays(y,f){
   const range=(a,b,name,est)=>{for(let d=new Date(a);d<=b;d=add(d,1))out.push([new Date(d),name,est]);};
   // Juleferie forrige skoleår: 1. jan til dagen før første mandag >= 3. jan
   let fm=D(y,1,3); while(dow(fm)!==0) fm=add(fm,1);
-  range(D(y,1,1),add(fm,-1),"Juleferie",true);
+  range(D(y,1,1),add(fm,-1),"Juleferie",false);
   // Vinterferie
   const vEst=!VINTER[y], vt=(VINTER[y]||VINTER[LAST_VINTER])[f];
   const vm=mondayOfWeek(y,vt); range(vm,add(vm,4),"Vinterferie (uke "+vt+")",vEst);
   // Påskeferie: mandag i stille uke t.o.m. 2. påskedag
-  const e=easter(y); range(add(e,-6),add(e,1),"Påskeferie",true);
+  const e=easter(y); range(add(e,-6),add(e,1),"Påskeferie",false);
   // Sommerferie: siste skoledag = fredag 17.–23. juni, skolestart = mandag 14.–20. aug
   let ls=D(y,6,17); while(dow(ls)!==4) ls=add(ls,1);
   let fs=D(y,8,14); while(dow(fs)!==0) fs=add(fs,1);
-  range(add(ls,1),add(fs,-1),"Sommerferie",true);
+  range(add(ls,1),add(fs,-1),"Sommerferie",false);
   // Høstferie
   const hEst=!HOST[y], ht=(HOST[y]||HOST[LAST_HOST])(f);
   const hm=mondayOfWeek(y,ht); range(hm,add(hm,4),"Høstferie (uke "+ht+")",hEst);
   // Juleferie: dag etter siste skoledag (fredag 17.–23. des) t.o.m. 31. des
   let lj=D(y,12,17); while(dow(lj)!==4) lj=add(lj,1);
-  range(add(lj,1),D(y,12,31),"Juleferie",true);
+  range(add(lj,1),D(y,12,31),"Juleferie",false);
   return {days:out, vEst, hEst};
 }
 
@@ -294,7 +333,22 @@ function buildYear(y,f){
       if(off(p)&&off(n)&&((dow(p)<5&&isRed(p))||(dow(n)<5&&isRed(n)))){get(key(d)).bridge=true;bridges.push(new Date(d));}
     }
   }
-  return {map,work,redWeek,bridges,vEst:sh.vEst,hEst:sh.hEst};
+  // sammenhengende fri rundt hver inneklemte dag (helg + røde dager + den ene feriedagen)
+  const spans=bridges.map(b=>{
+    let s=add(b,-1); while(off(add(s,-1))) s=add(s,-1);
+    let e=add(b,1);  while(off(add(e,1)))  e=add(e,1);
+    return {day:b,from:s,to:e,len:Math.round((e-s)/864e5)+1};
+  });
+  // skoleferier som perioder (fra–til) innenfor året
+  const periods=[];
+  for(const [d,n,est] of sh.days){
+    if(d.getFullYear()!==y) continue;
+    const last=periods[periods.length-1];
+    if(last&&last.name===n&&Math.round((d-last.to)/864e5)===1){last.to=d;}
+    else periods.push({name:n,from:d,to:d,est});
+  }
+  periods.sort((a,b)=>a.from-b.from);
+  return {map,work,redWeek,bridges,spans,periods,vEst:sh.vEst,hEst:sh.hEst};
 }
 
 /* ================= UI ================= */
@@ -308,12 +362,19 @@ const LS={get:(k,d)=>{try{const v=localStorage.getItem("fj."+k);return v===null?
 const now=new Date(); const todayKey=CORE.key(now);
 const state={
   year:now.getFullYear(),
-  fylke:LS.get("fylke","rogaland"),
+  fylke:LS.get("fylke","agder"),
   show:LS.get("show",{red:true,mark:true,school:true,bridge:true}),
+  tab:"oversikt",
   sel:null
 };
 const LAYERS=[["red","Røde dager","var(--red)"],["mark","Merkedager","var(--gold)"],
               ["school","Skoleferie","var(--blue)"],["bridge","Inneklemt","var(--green)"]];
+
+/* datoformat */
+const m3=d=>MND[d.getMonth()].slice(0,3).toLowerCase();
+const fD=d=>`${d.getDate()}. ${m3(d)}`;
+const fR=(a,b)=>CORE.key(a)===CORE.key(b)?fD(a):(a.getMonth()===b.getMonth()?`${a.getDate()}.–${b.getDate()}. ${m3(b)}`:`${fD(a)} – ${fD(b)}`);
+const daysBetween=(a,b)=>Math.round((CORE.D(b.getFullYear(),b.getMonth()+1,b.getDate())-CORE.D(a.getFullYear(),a.getMonth()+1,a.getDate()))/864e5);
 
 function init(){
   $("ver").textContent="v"+VERSION; $("ver2").textContent="v"+VERSION;
@@ -323,18 +384,32 @@ function init(){
   $("chips").innerHTML=LAYERS.map(([k,n,c])=>`<span class="chip" data-k="${k}"><span class="sw" style="background:${c}"></span>${n}</span>`).join("");
   $("chips").onclick=e=>{const c=e.target.closest(".chip");if(!c)return;const k=c.dataset.k;
     state.show[k]=!state.show[k];LS.set("show",state.show);render();};
+  $("tabs").onclick=e=>{const b=e.target.closest("button[data-tab]");if(b)setTab(b.dataset.tab);};
   $("prev").onclick=()=>{state.year--;state.sel=null;closeSheet();render();};
   $("next").onclick=()=>{state.year++;state.sel=null;closeSheet();render();};
-  $("todayBtn").onclick=()=>{state.year=now.getFullYear();render();
-    const el=document.querySelector(".d.today");if(el){el.scrollIntoView({block:"center",behavior:"smooth"});openDay(todayKey);}};
+  $("todayBtn").onclick=()=>{state.year=now.getFullYear();closeSheet();render();
+    if(state.tab==="kalender")showDay(todayKey); else window.scrollTo({top:0,behavior:"smooth"});};
   $("grid").onclick=e=>{const d=e.target.closest(".d[data-k]");if(d)openDay(+d.dataset.k);};
-  $("list").onclick=e=>{const r=e.target.closest(".li");if(!r)return;const k=+r.dataset.k;
-    const el=document.querySelector(`.d[data-k="${k}"]`);if(el)el.scrollIntoView({block:"center",behavior:"smooth"});openDay(k);};
+  // trykk på en rad i oversikten → vis dagen i kalenderen
+  const toCal=e=>{const r=e.target.closest("[data-k]");if(!r)return;setTab("kalender");showDay(+r.dataset.k);};
+  ["list","brList","skList","mkList","hero"].forEach(id=>$(id).onclick=toCal);
   $("shClose").onclick=closeSheet;
   $("infoBtn").onclick=()=>$("info").showModal();
   $("infoClose").onclick=()=>$("info").close();
   $("changelog").innerHTML=CHANGELOG.map(([v,d,items])=>`<p style="margin:6px 0 2px"><b>v${v}</b> <span style="color:var(--dim)">${d}</span></p><ul style="margin:0;padding-left:18px">${items.map(i=>`<li>${i}</li>`).join("")}</ul>`).join("");
-  render();
+  setTab(location.hash==="#kalender"?"kalender":"oversikt");
+}
+
+function setTab(t){
+  state.tab=t;
+  $("vOversikt").hidden=t!=="oversikt"; $("vKalender").hidden=t!=="kalender";
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));
+  if(t==="oversikt")closeSheet();
+  render(); window.scrollTo({top:0});
+}
+function showDay(k){
+  openDay(k);
+  const el=document.querySelector(`.d[data-k="${k}"]`); if(el)el.scrollIntoView({block:"center",behavior:"smooth"});
 }
 
 let model=null;
@@ -342,16 +417,67 @@ function render(){
   const y=state.year, S=state.show;
   model=buildYear(y,state.fylke);
   $("yr").textContent=y;
-  document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("off",!S[c.dataset.k]));
+  const fn=FYLKER.find(f=>f[0]===state.fylke)[1];
+  $("schoolNote").innerHTML=`Skoleferie vises for grunnskolen i <b>${fn}</b>. Kommuner kan avvike.`+
+    (model.vEst||model.hEst?` <span class="badge">anslått</span> ${[model.vEst?"vinterferie":"",model.hEst?"høstferie":""].filter(Boolean).join(" og ")} for ${y} er anslått – ikke bekreftet skolerute.`:"");
+  if(state.tab==="oversikt") renderOversikt(y,fn); else renderKalender(y,S);
+}
 
-  // Statistikk
+/* ---------- Oversikt (forside) ---------- */
+function renderOversikt(y,fn){
+  const daysInYear=daysBetween(CORE.D(y,1,1),CORE.D(y,12,31))+1;
+  // neste fridag
   const nxt=nextOff();
-  $("stats").innerHTML=
-    stat(model.work,"arbeidsdager")+stat(model.redWeek,"røde hverdager")+
-    stat(model.bridges.length,"inneklemte")+
-    (nxt?stat(nxt.days===0?"I dag":nxt.days,nxt.days===0?nxt.name:(nxt.days===1?"dag til fri":"dager til fri")):stat("–","neste fridag"));
+  if(nxt){
+    const d=nxt.date;
+    $("hero").hidden=false; $("hero").dataset.k=CORE.key(d);
+    const big=nxt.days===null?`${d.getDate()}<small>${m3(d)}</small>`
+            :nxt.days===0?"I dag":`${nxt.days}<small>${nxt.days===1?"dag":"dager"}</small>`;
+    $("hero").innerHTML=`<div class="big">${big}</div>
+      <div><div class="lbl">${nxt.first?"Årets første fridag":"Neste fridag"}</div><div class="nm">${nxt.name}</div>
+      <div class="dt2">${UKDL[CORE.dow(d)]} ${fD(d)} ${d.getFullYear()} · uke ${CORE.isoWeek(d)}</div></div>`;
+  } else $("hero").hidden=true;
 
-  // Måneder
+  $("stats").innerHTML=stat(model.work,"arbeidsdager")+stat(daysInYear-model.work,"fridager i alt")+
+    stat(model.redWeek,"røde hverdager")+stat(model.bridges.length,"inneklemte");
+
+  // røde dager
+  const hol=CORE.holidays(y).slice().sort((a,b)=>a[0]-b[0]);
+  $("listTitle").textContent=`Røde dager ${y} (${hol.length})`;
+  $("list").innerHTML=hol.map(([d,n])=>row(d,n,CORE.dow(d)>=5?"helg":"uke "+CORE.isoWeek(d))).join("");
+
+  // inneklemte dager
+  $("brTitle").textContent=`Inneklemte dager ${y}`;
+  $("brList").innerHTML=model.spans.length?model.spans.map(s=>{
+    const k=CORE.key(s.day);
+    return `<div class="li per${k<todayKey?" past":""}" data-k="${k}"><span class="dt">${UKD[CORE.dow(s.day)]} ${fD(s.day)}</span>
+      <span>Ta fri → ${s.len} dager fri<span class="sub">${UKD[CORE.dow(s.from)]} ${fR(s.from,s.to)}</span></span>
+      <span class="tag">uke ${CORE.isoWeek(s.day)}</span></div>`;}).join("")
+    :`<div class="li empty">Ingen inneklemte dager i ${y}.</div>`;
+
+  // skoleferier
+  $("skTitle").textContent=`Skoleferier ${y} – ${fn}`;
+  $("skList").innerHTML=model.periods.map(p=>{
+    let wd=0; for(let d=new Date(p.from);d<=p.to;d=CORE.add(d,1)){const c=model.map.get(CORE.key(d));if(CORE.dow(d)<5&&!(c&&c.red.length))wd++;}
+    const nm=p.name.replace(/ \(uke \d+\)/,""), uke=(p.name.match(/uke \d+/)||[""])[0];
+    const sub=p.name==="Juleferie"&&p.from.getMonth()===0?"fortsetter fra året før":`${wd} skoledager fri`;
+    return `<div class="li per${CORE.key(p.to)<todayKey?" past":""}" data-k="${CORE.key(p.from)}"><span class="dt">${fR(p.from,p.to)}</span>
+      <span>${nm}<span class="sub">${sub}</span></span>
+      <span class="tag">${p.est?'<span class="badge">anslått</span>':uke}</span></div>`;}).join("");
+
+  // merkedager
+  const mk=CORE.markdays(y).slice().sort((a,b)=>a[0]-b[0]);
+  $("mkTitle").textContent=`Merkedager ${y}`;
+  $("mkList").innerHTML=mk.map(([d,n])=>row(d,n,"uke "+CORE.isoWeek(d))).join("");
+}
+const row=(d,n,tag)=>{const k=CORE.key(d);
+  return `<div class="li${k<todayKey?" past":""}" data-k="${k}"><span class="dt">${fD(d)}</span>
+    <span class="wd">${UKD[CORE.dow(d)]}</span><span>${n}</span><span class="tag">${tag}</span></div>`;};
+const stat=(v,l)=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`;
+
+/* ---------- Kalender ---------- */
+function renderKalender(y,S){
+  document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("off",!S[c.dataset.k]));
   let h="";
   for(let m=1;m<=12;m++){
     h+=`<div class="month"><h3>${MND[m-1]}</h3><div class="cal"><div class="hd">u</div>${UKD.map(u=>`<div class="hd">${u}</div>`).join("")}`;
@@ -381,27 +507,15 @@ function render(){
     h+=`</div></div>`;
   }
   $("grid").innerHTML=h;
-
-  // Liste over røde dager
-  $("listTitle").textContent=`Røde dager ${y}`;
-  $("list").innerHTML=CORE.holidays(y).map(([d,n])=>{
-    const k=CORE.key(d), wd=CORE.dow(d);
-    return `<div class="li${k<todayKey?" past":""}" data-k="${k}"><span class="dt">${d.getDate()}. ${MND[d.getMonth()].slice(0,3).toLowerCase()}</span>
-      <span class="wd">${UKD[wd]}</span><span>${n}</span><span class="tag">${wd>=5?"helg":"uke "+CORE.isoWeek(d)}</span></div>`;
-  }).join("");
-
-  const fn=FYLKER.find(f=>f[0]===state.fylke)[1];
-  $("schoolNote").innerHTML=`Skoleferie vises for grunnskolen i <b>${fn}</b>. Kommuner kan avvike.`+
-    (model.vEst||model.hEst?` <span class="badge">anslått</span> ${[model.vEst?"vinterferie":"",model.hEst?"høstferie":""].filter(Boolean).join(" og ")} for ${y} er anslått – ikke bekreftet skolerute.`:"");
 }
-const stat=(v,l)=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`;
 
-function nextOff(){                              // neste røde dag fra i dag (bare gjeldende år og neste)
-  const y=state.year; if(y!==now.getFullYear())return null;
-  const list=[...CORE.holidays(y),...CORE.holidays(y+1)];
-  for(const [d,n] of list){const k=CORE.key(d); if(k>=todayKey){
-    const days=Math.round((CORE.D(d.getFullYear(),d.getMonth()+1,d.getDate())-CORE.D(now.getFullYear(),now.getMonth()+1,now.getDate()))/864e5);
-    return {days,name:n};}}
+/* neste røde dag: fra i dag i inneværende år, fra 1. januar i fremtidige år, ingen for tidligere år */
+function nextOff(){
+  const y=state.year, cy=now.getFullYear(); if(y<cy)return null;
+  const ref=y===cy?CORE.D(cy,now.getMonth()+1,now.getDate()):CORE.D(y,1,1), rk=CORE.key(ref);
+  for(const [d,n] of [...CORE.holidays(y),...CORE.holidays(y+1)]){
+    if(CORE.key(d)>=rk) return {date:d,name:n,days:y===cy?daysBetween(ref,d):null,first:y!==cy};
+  }
   return null;
 }
 

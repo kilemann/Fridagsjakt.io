@@ -1,5 +1,12 @@
 # Endringslogg – Fridagsjakt
 
+## v1.1.0 – 2026-11-29
+- Ny forside «Oversikt»: neste fridag, nøkkeltall og lister med datoer
+- Lister: røde dager, inneklemte dager (hvor mange dager fri du får), skoleferier med fra–til og antall skolefrie dager, merkedager
+- Kalenderen er flyttet til egen fane – trykk på en rad i oversikten for å se dagen i kalenderen
+- Agder er standard fylke
+- Nøkkeltall: «fridager i alt» erstatter nedtellingen, som nå står øverst
+
 ## v1.0.0 – 2026-11-29
 - Første versjon: årsoversikt med 12 måneder og ukenummer
 - Alle offentlige helligdager beregnet ut fra påske (Meeus/Gauss)
