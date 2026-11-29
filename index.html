@@ -70,6 +70,7 @@
   .li .wd{color:var(--dim)}
   .li .tag{font-size:11px;color:var(--dim)}
   .li.past{opacity:.45}
+  .li.wknd span:not(.tag){text-decoration:line-through;text-decoration-color:var(--faint)}
   .li.per{grid-template-columns:118px 1fr auto}
   .li .sub{display:block;color:var(--dim);font-size:11.5px}
   .li.empty{cursor:default;color:var(--dim);grid-template-columns:1fr}
@@ -181,8 +182,12 @@
 <script>
 "use strict";
 /* ================= VERSJON ================= */
-const VERSION = "1.2.0";
+const VERSION = "1.3.0";
 const CHANGELOG = [
+  ["1.3.0","2026-11-29",[
+    "Forsiden fokuserer på røde dager som faller på en hverdag, med endring mot året før",
+    "Røde dager som faller i helg er streket over i lista"
+  ]],
   ["1.2.0","2026-11-29",[
     "Renere forside: de fire listene er nå knapper som folder ut datoene når du trykker",
     "Hver knapp viser antall og hva som kommer neste",
@@ -461,7 +466,7 @@ function renderOversikt(y,fn){
 
   // radene for hver kategori
   const hol=CORE.holidays(y).slice().sort((a,b)=>a[0]-b[0]);
-  const redRows=hol.map(([d,n])=>row(d,n,CORE.dow(d)>=5?"helg":"uke "+CORE.isoWeek(d))).join("");
+  const redRows=hol.map(([d,n])=>row(d,n,CORE.dow(d)>=5?"helg":"uke "+CORE.isoWeek(d),CORE.dow(d)>=5)).join("");
   const brRows=model.spans.length?model.spans.map(s=>{
     const k=CORE.key(s.day);
     return `<div class="li per${k<todayKey?" past":""}" data-k="${k}"><span class="dt">${UKD[CORE.dow(s.day)]} ${fD(s.day)}</span>
@@ -484,8 +489,8 @@ function renderOversikt(y,fn){
   const sub=(items,getKey,txt)=>y<now.getFullYear()?firstOf(items,txt):nextOf(items,getKey,txt);
 
   const cats=[
-    {c:"red",t:`Røde dager`,col:"var(--red)",n:hol.length,
-     s:`${model.redWeek} på hverdager, ${hol.length-model.redWeek} i helg`,rows:redRows},
+    {c:"red",t:`Røde hverdager`,col:"var(--red)",n:model.redWeek,
+     s:`av ${hol.length} røde dager · ${diffTxt(model.redWeek-redWeekdays(y-1),y-1)}`,rows:redRows},
     {c:"bridge",t:`Inneklemte dager`,col:"var(--green)",n:model.spans.length,
      s:model.spans.length?sub(model.spans,i=>CORE.key(i.day),i=>`${UKD[CORE.dow(i.day)]} ${fD(i.day)} gir ${i.len} dager fri`):"Ingen i år",rows:brRows},
     {c:"school",t:`Skoleferier – ${fn}`,col:"var(--blue)",n:model.periods.length,
@@ -500,9 +505,12 @@ function renderOversikt(y,fn){
       <span class="n">${x.n}</span><span class="chev">▶</span></button>
       ${o?`<div class="list">${x.rows}</div>`:""}</div>`;}).join("");
 }
-const row=(d,n,tag)=>{const k=CORE.key(d);
-  return `<div class="li${k<todayKey?" past":""}" data-k="${k}"><span class="dt">${fD(d)}</span>
+const row=(d,n,tag,wknd)=>{const k=CORE.key(d);
+  return `<div class="li${k<todayKey?" past":""}${wknd?" wknd":""}" data-k="${k}"><span class="dt">${fD(d)}</span>
     <span class="wd">${UKD[CORE.dow(d)]}</span><span>${n}</span><span class="tag">${tag}</span></div>`;};
+/* røde dager som faller på mandag–fredag (unike datoer, 17. mai + 2. pinsedag teller én gang) */
+function redWeekdays(y){return new Set(CORE.holidays(y).filter(([d])=>CORE.dow(d)<5).map(([d])=>CORE.key(d))).size;}
+const diffTxt=(d,py)=>d===0?`like mange som ${py}`:`${d>0?"+":"−"}${Math.abs(d)} mot ${py}`;
 const stat=(v,l)=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`;
 
 /* ---------- Kalender ---------- */

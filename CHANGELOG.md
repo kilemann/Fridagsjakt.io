@@ -1,5 +1,9 @@
 # Endringslogg – Fridagsjakt
 
+## v1.3.0 – 2026-11-29
+- Forsiden fokuserer på røde dager som faller på en hverdag, med endring mot året før
+- Røde dager som faller i helg er streket over i lista
+
 ## v1.2.0 – 2026-11-29
 - Renere forside: de fire listene er nå knapper som folder ut datoene når du trykker
 - Hver knapp viser antall og hva som kommer neste
